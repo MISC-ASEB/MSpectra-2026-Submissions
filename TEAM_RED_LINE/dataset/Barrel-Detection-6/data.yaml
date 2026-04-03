@@ -1,0 +1,7 @@
+names:
+- barrel
+nc: 1
+path: C:\Users\lenovo\OneDrive\Desktop\HACKATHON\cylinder_tracker\dataset\Barrel-Detection-6
+test: C:\Users\lenovo\OneDrive\Desktop\HACKATHON\cylinder_tracker\dataset\Barrel-Detection-6\test\images
+train: C:\Users\lenovo\OneDrive\Desktop\HACKATHON\cylinder_tracker\dataset\Barrel-Detection-6\train\images
+val: C:\Users\lenovo\OneDrive\Desktop\HACKATHON\cylinder_tracker\dataset\Barrel-Detection-6\valid\images

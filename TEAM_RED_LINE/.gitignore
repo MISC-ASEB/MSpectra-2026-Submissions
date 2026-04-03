@@ -1,0 +1,22 @@
+# Virtual environment
+venv/
+
+# YOLO outputs
+runs/
+
+# Videos (large files)
+videos/
+
+# Model weights
+*.pt
+
+# Cache files
+*.cache
+
+# Python cache
+__pycache__/
+*.pyc
+
+# OS files
+.DS_Store
+Thumbs.db
