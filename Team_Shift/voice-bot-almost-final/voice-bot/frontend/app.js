@@ -32,7 +32,7 @@ btn.addEventListener("click", async () => {
         transcriptEl.textContent = data.transcript || "Could not transcribe.";
         aiResponseEl.textContent = data.response || "No response.";
 
-/** const lang = data.analysis?.language?.toLowerCase() || "english";
+ const lang = data.analysis?.language?.toLowerCase() || "english";
 const ttsRes = await fetch("http://localhost:3000/speak", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
@@ -41,10 +41,10 @@ const ttsRes = await fetch("http://localhost:3000/speak", {
 const audioBlob = await ttsRes.blob();
 const audioUrl = URL.createObjectURL(audioBlob);
 const audio = new Audio(audioUrl);
-audio.play(); */ 
+audio.play();  
 
-const speech = new SpeechSynthesisUtterance(data.response);
-speechSynthesis.speak(speech);
+/**const speech = new SpeechSynthesisUtterance(data.response);
+speechSynthesis.speak(speech);*/
 
         status.textContent = "✅ Done! Press button to speak again.";
       } catch (err) {
