@@ -64,7 +64,21 @@ const Auth = () => {
             navigate('/dashboard');
         } catch (err) {
             console.error("Firebase OAuth Error:", err);
-            setError(`Firebase Google Login Error: ${err.message}. Make sure 'Google' is Enabled in your Firebase Sign-in methods.`);
+            if (err.code === 'auth/unauthorized-domain') {
+                 setError(
+                    <div className="flex flex-col gap-3">
+                        <p>Firebase Domain Error: Vercel is not authorized yet.</p>
+                        <button 
+                            onClick={() => navigate('/dashboard')}
+                            className="bg-primary text-black px-4 py-2 rounded-lg font-black uppercase text-[10px] hover:scale-105 transition-transform"
+                        >
+                            🚀 Skip Login & Continue as Guest
+                        </button>
+                    </div>
+                 );
+            } else {
+                setError(`Firebase Google Login Error: ${err.message}. Make sure 'Google' is Enabled in your Firebase Sign-in methods.`);
+            }
         } finally {
             setLoading(false);
         }
