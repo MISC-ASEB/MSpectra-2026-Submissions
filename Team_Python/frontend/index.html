@@ -372,6 +372,7 @@
     </div>
 
     <script>
+        const API_BASE = "https://mspectra-2026-submissions-1qg4.onrender.com";
         let currentUser = null;
         let regActiveRole = 'candidate';
         let currentCaptcha = "";
@@ -859,31 +860,34 @@
 async function fetchQuestionsFromBackend(reqs) {
     showToast("Generating AI questions...", "info");
 
-    const res = await fetch("http://127.0.0.1:5000/api/start", {
+    const res = await fetch(`${API_BASE}/api/start`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify({
-            jd: reqs
-        })
+        body: JSON.stringify({ jd: reqs })
     });
 
+    if (!res.ok) {
+        showToast("Failed to generate questions", "error");
+        return;
+    }
+
     const data = await res.json();
-const firstQuestion = data.questions?.[0]?.question;
+    const firstQuestion = data.questions?.[0]?.question;
 
-if (!firstQuestion) {
-    showToast("Failed to generate question", "error");
-    return;
-}
+    if (!firstQuestion) {
+        showToast("AI returned invalid question", "error");
+        return;
+    }
 
-const introQuestions = [
-    "Hi 👋, how are you feeling today?",
-    "Before we begin, can you briefly introduce yourself?",
-];
+    const introQuestions = [
+        "Hi 👋, how are you feeling today?",
+        "Before we begin, can you briefly introduce yourself?"
+    ];
 
-currentInterviewQuestions = [...introQuestions, firstQuestion];
-currentQuestionIndex = 0;
+    currentInterviewQuestions = [...introQuestions, firstQuestion];
+    currentQuestionIndex = 0;
 }
                    // --- Proctoring & Media Engine ---
         async function startWebcam() {
@@ -1052,7 +1056,7 @@ let nextQuestion = null;
 
 // Weak answer → follow-up
 if (result.score < 6) {
-    const followRes = await fetch("http://127.0.0.1:5000/api/followup", {
+    const followRes = await fetch(`${API_BASE}/api/followup`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -1064,7 +1068,7 @@ if (result.score < 6) {
         })
     });
 
-    if (!res.ok) {
+    if (!followRes.ok) {
     showToast("Server error", "error");
     return;
 }
@@ -1073,7 +1077,7 @@ if (result.score < 6) {
 } 
 // Good answer → next fresh question
 else {
-    const nextRes = await fetch("http://127.0.0.1:5000/api/start", {
+    const nextRes = await fetch(`${API_BASE}/api/start`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -1105,7 +1109,7 @@ loadNextQuestion();
 }
 
        async function evaluateWithBackend(question, answer) {
-    const res = await fetch("http://127.0.0.1:5000/api/evaluate", {
+    const res = await fetch(`${API_BASE}/api/evaluate`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -1257,7 +1261,7 @@ function detectPanic(answer) {
     return false;
 }
 async function sendEmail(email) {
-    const res = await fetch("http://127.0.0.1:5000/api/send-email", {
+    const res = await fetch(`${API_BASE}/api/send-email`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
