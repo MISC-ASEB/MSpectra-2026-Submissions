@@ -6,9 +6,9 @@ from typing import Any
 
 
 HINDI_STATUS_MAP = {
-    "Out for delivery": "delivery ke liye nikal chuka hai",
-    "Delivered": "deliver ho chuka hai",
-    "Processing": "processing mein hai",
+    "Out for delivery": "ravaana ho chuka hai",
+    "Delivered": "pahunch chuka hai",
+    "Processing": "taiyari mein hai",
 }
 
 HINDI_ETA_MAP = {
@@ -18,9 +18,9 @@ HINDI_ETA_MAP = {
 }
 
 HINDI_SUMMARY_MAP = {
-    "Blue wireless headset": "blue wireless headset",
-    "Kitchen mixer": "kitchen mixer",
-    "Cotton kurta": "cotton kurta",
+    "Blue wireless headset": "neela wireless headset",
+    "Kitchen mixer": "rasoi mixer",
+    "Cotton kurta": "suti kurta",
 }
 
 DEVANAGARI_INDEPENDENT_VOWELS = {
@@ -234,7 +234,7 @@ ENGLISH_TEMPLATES = {
     ),
     "ask_complaint": "Please describe the complaint in a few words.",
     "confirm_complaint": (
-        "I understood your complaint as: {complaint_text}. Should I register it now?"
+        "I understood your complaint. Should I register it now?"
     ),
     "confirm_complaint_repeat": (
         "I still have your complaint noted. Please say yes to register it, or no to describe it again."
@@ -250,29 +250,29 @@ ENGLISH_TEMPLATES = {
 
 
 HINDI_TEMPLATES = {
-    "greeting": "Namaste. Main aapki order status ya complaint registration mein madad kar sakta hoon. Aaj main aapki kaise madad karun?",
+    "greeting": "Namaste. Main aapke order ki jankari ya shikayat darj karne mein madad kar sakta hoon. Aaj main aapki kaise madad karun?",
     "language_menu": "Customer care mein swagat hai. English ke liye 1 dabaiye ya boliye. Hindi ke liye 2 dabaiye ya boliye.",
     "language_invalid": "Kripya English ke liye 1 aur Hindi ke liye 2 dabaiye ya boliye.",
-    "ask_intent": "Kripya batayein ki aapko order status chahiye ya complaint register karni hai.",
-    "ask_order_id": "Kripya apna order ID batayein.",
+    "ask_intent": "Kripya batayein ki aapko apne order ki jankari chahiye ya shikayat darj karni hai.",
+    "ask_order_id": "Kripya apna order number batayein.",
     "order_status_found": (
-        "Aapka order {order_id}, jo {summary} ke liye hai, abhi {status}. Agla update: {eta}."
+        "Aapka order {order_id}, jo {summary} ke liye hai, is samay {status}. Agla update: {eta}."
     ),
     "order_status_missing": (
-        "Mujhe yeh order nahin mila. Kripya order ID dobara batayein."
+        "Mujhe yeh order nahin mila. Kripya order number dobara batayein."
     ),
-    "ask_complaint": "Kripya apni complaint thode shabdon mein batayein.",
+    "ask_complaint": "Kripya apni shikayat thode shabdon mein batayein.",
     "confirm_complaint": (
-        "Maine aapki complaint yeh samjhi hai: {complaint_text}. Kya main ise abhi register kar doon?"
+        "Maine aapki shikayat samajh li hai. Kya main ise abhi darj kar doon?"
     ),
     "confirm_complaint_repeat": (
-        "Maine aapki complaint note kar li hai. Ise register karne ke liye sirf haan boliye, ya dobara batane ke liye nahi boliye."
+        "Maine aapki shikayat note kar li hai. Ise darj karne ke liye sirf haan boliye, ya dobara batane ke liye nahi boliye."
     ),
     "complaint_registered": (
-        "Aapki complaint safalta se register ho gayi hai. Aapka complaint ID {complaint_id} hai."
+        "Aapki shikayat safalta se darj ho gayi hai. Aapki shikayat sankhya {complaint_id} hai."
     ),
-    "complaint_retry": "Theek hai, kripya complaint dobara batayein.",
+    "complaint_retry": "Theek hai, kripya apni shikayat dobara batayein.",
     "thanks_reply": "Aapka swagat hai. Customer care ko call karne ke liye dhanyavaad.",
     "escalate": "Main aapko human agent se connect kar raha hoon.",
-    "fallback": "Maaf kijiye, main samajh nahin paaya. Kripya order status ya complaint bolein.",
+    "fallback": "Maaf kijiye, main samajh nahin paaya. Kripya order ki jankari ya shikayat ke baare mein boliye.",
 }

@@ -56,7 +56,14 @@ class ConversationEngine:
                 end_call=True,
             )
 
-        state.language = analysis.language or state.language
+        # Once the caller has selected a language, keep the session locked to it.
+        # This prevents mixed-script or code-mixed turns from flipping responses
+        # between English and Hindi mid-conversation.
+        if state.step == CallStep.WAITING_FOR_LANGUAGE:
+            state.language = analysis.language or state.language
+        else:
+            analysis.language = active_language
+            state.language = active_language
         state.sentiment = analysis.sentiment
         state.wants_human = analysis.wants_human
         state.add_user_turn(text, state.language)
@@ -399,11 +406,7 @@ class ConversationEngine:
             )
 
         state.step = CallStep.WAITING_FOR_CONFIRMATION
-        reply = render(
-            "confirm_complaint",
-            state.language,
-            complaint_text=state.complaint_text,
-        )
+        reply = render("confirm_complaint", state.language)
         state.add_agent_turn(reply, state.language)
         return AgentResponse(
             session_id=state.session_id,

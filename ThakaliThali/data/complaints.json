@@ -79,5 +79,14 @@
     "description": "mera package damaged tha",
     "sentiment": "neutral",
     "created_at": "2026-04-03T17:30:23.449833+00:00"
+  },
+  {
+    "complaint_id": "CMP-D7AEFEB8",
+    "session_id": "ce6238d7-3a2a-45f8-8978-0ce52001863f",
+    "language": "en",
+    "order_id": null,
+    "description": "I'm receiving all the details.",
+    "sentiment": "neutral",
+    "created_at": "2026-04-04T03:41:08.308794+00:00"
   }
 ]
