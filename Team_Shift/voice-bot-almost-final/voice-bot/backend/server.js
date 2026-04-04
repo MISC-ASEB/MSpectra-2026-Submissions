@@ -8,20 +8,27 @@ import fs from "fs";
 import axios from "axios";
 
 dotenv.config();
+
 if (!fs.existsSync("uploads")) {
-  fs.mkdirSync("uploads");
+  fs.mkdirSync("uploads", { recursive: true });
 }
+
 const app = express();
-app.use(cors({
+
+const corsOptions = {
   origin: [
     "https://linguacall-k7iu.vercel.app",
-    "http://localhost:3000"
+    "http://localhost:3000",
+    "http://localhost:5173"  // add this if you use Vite locally
   ],
-  methods: ["GET", "POST"],
-  allowedHeaders: ["Content-Type"]
-}));
-app.use(express.json());
+  methods: ["GET", "POST", "OPTIONS"],
+  allowedHeaders: ["Content-Type"],
+  credentials: false
+};
 
+app.use(cors(corsOptions));         // ✅ apply CORS to all routes
+app.options("*", cors(corsOptions)); // ✅ handle preflight with SAME config
+app.use(express.json());      
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY);
 
 const storage = multer.diskStorage({
