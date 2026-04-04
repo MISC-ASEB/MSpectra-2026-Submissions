@@ -1,0 +1,25 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.env
+.DS_Store
+
+# Large model files — upload manually or via Git LFS
+*.pt
+*.onnx
+
+# Runtime folders — generated at runtime
+uploads/
+runs/
+
+# Dataset — not needed on server
+dataset/
+videos/
+
+# Editor
+.vscode/
+.idea/
