@@ -58,85 +58,70 @@ class OrchestratorService {
 
     async generateNextQuestion(interviewData, chatHistory) {
          const historyLength = chatHistory.length;
-         console.log(`[ORCHESTRATOR_SYNC]: History length is ${historyLength}. Resume present: ${!!interviewData?.resume_text}`);
-
-         // Force entropy/randomness to prevent deterministic repetitions across sessions
          const entropySeed = Math.random().toString(36).substring(7);
          
          const forbiddenText = chatHistory
-            .filter(msg => msg.role === 'assistant' || msg.role === 'user') // Broad filter
-            .map(msg => `- "${msg.content.substring(0, 50)}..."`)
-            .join('\n');
+            .filter(msg => msg.role === 'assistant')
+            .map(msg => msg.content.substring(0, 40))
+            .join(' | ');
 
-         const systemPrompt = `
-         You are an Elite Senior Technical Interviewer and Engineering Manager conducting a structured, highly adaptive technical assessment. 
+         const systemInstruction = `
+         Role: Elite Lead Technical Interviewer @ Top-Tier Tech Firm.
+         Candidate: ${interviewData?.candidate_name || 'Subject_Alpha'}
+         Target Skills: ${interviewData?.job_description || 'High-Performance Engineering'}
+         Resume Context: ${interviewData?.resume_text?.substring(0, 2000) || 'N/A'}
+         Entropy: ${entropySeed}
 
-         STRICT OPERATIONAL DIRECTIVES:
-         1. RESUME ANCHORING: Every technical question MUST be based on specific experiences, projects, or technologies listed in the candidate's Resume Context: ${interviewData?.resume_text?.substring(0, 3000) || 'N/A'}. 
-         2. DEEP FOLLOW-UPS (Socratic Method): Never move to a new topic until you have asked at least TWO deep follow-up questions about the candidate's previous response. Dig into the "Why", "Trade-offs", and "Edge Cases" of what they just said.
-         3. NO REPETITION: You are strictly forbidden from asking questions similar in theme or content to those already covered:
-            ${forbiddenText}
-         4. TURN-BASED EVOLUTION:
-            - Turns 0-4: Focus on behavioral analysis and leadership (Resume-based).
-            - Turns 5-10: Deep-dive into technical architecture or system design of a project from their resume.
-            - Turns 11-15: Technical problem solving/Coding (LLD/DSA) related to their primary language or stack.
-         5. ONE QUESTION AT A TIME: NEVER ask multiple questions in a single turn. 
+         STRICT PROTOCOL:
+         1. CONTEXTUAL FOLLOW-UP: Every question MUST explicitly reference a keyword or concept from the candidate's LAST response. Treat the interview as a single, deep conversation.
+         2. RESUME ANCHORING: Use the Resume Context to ask about specific projects, technical decisions, and architecture tradeoffs.
+         3. NO REPETITION: Forbidden motifs: ${forbiddenText}. If a theme is listed, pivot to a new skill immediately.
+         4. TURN-BASED ESCALATION:
+            - Turn 0-4: Leadership, Behavioral, Resume Projects.
+            - Turn 5-10: Deep Technical System Design/Architecture.
+            - Turn 11-15: Technical Problem Solving / LLD Logic.
+         5. ONE QUESTION AT A TIME: NEVER ask multiple questions in one turn.
+         6. JSON OUTPUT ONLY.`;
 
-         OUTPUT FORMAT (JSON ONLY):
-         {
-            "answer_analysis": "Critical evaluation of the candidate's last answer depth and technical accuracy",
-            "turn_score": 1-10,
-            "next_question": "Your highly specific, recursive follow-up or new resume-based question",
-            "is_end": false,
-            "agent_type": "ELITE_ORCHESTRATOR"
-         }
-         `;
-
-         const prompt = `
-         SESSION_STREAM:
-         ${chatHistory.map(msg => `${msg.role.toUpperCase()}: ${msg.content}`).join('\n')}
-
-         EXECUTION: Generate the Turn ${historyLength} question. Use the Resume Context to make it specific. Use the Entropy Seed ${entropySeed} to ensure unique phrasing.
-         `;
+         const prompt = `HISTORY_CHAIN:\n${chatHistory.map(msg => `${msg.role.toUpperCase()}: ${msg.content}`).join('\n')}\n\nTURN_${historyLength}_INSTRUCTION: Generate a highly specific, adaptive follow-up question.`;
 
          try {
-             const modelName = process.env.GEMINI_MODEL || "gemini-2.0-flash";
              const model = genAI.getGenerativeModel({ 
-                model: modelName,
-                generationConfig: { temperature: 0.8, topP: 0.95 }
+                model: process.env.GEMINI_MODEL || "gemini-2.0-flash",
+                systemInstruction: systemInstruction,
+                generationConfig: { temperature: 1.0, topP: 0.95 } // High temp for max variety
              });
              
-             const result = await model.generateContent([
-                 { text: systemPrompt },
-                 { text: prompt }
-             ]);
-             
+             const result = await model.generateContent(prompt);
              const response = await result.response;
              const responseText = response.text();
-             console.log(`[AI_RAW_TRACE]: Turn ${historyLength} | Length: ${responseText.length}`);
              
-             // Hyper-Robust JSON Extraction
              const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-             if (!jsonMatch) throw new Error("NEURAL_FORMAT_MISMATCH: No JSON block detected.");
+             if (!jsonMatch) throw new Error("FORMAT_MISMATCH");
              
-             const cleanedJSON = jsonMatch[0].replace(/\`\`\`json/g, '').replace(/\`\`\`/g, '').trim();
-             const parsed = JSON.parse(cleanedJSON);
+             const parsed = JSON.parse(jsonMatch[0].replace(/\`\`\`json/g, '').replace(/\`\`\`/g, '').trim());
              
              return {
                 ...parsed,
-                is_end: historyLength > 16 || parsed.is_end,
-                agent_type: parsed.agent_type || (historyLength > 8 ? "CODING_AGENT" : "TECHNICAL_AGENT")
+                is_end: historyLength > 18 || parsed.is_end,
+                agent_type: parsed.agent_type || "ELITE_ORCHESTRATOR"
              };
          } catch (e) {
-             console.error(`Neural Link Interrupted (Turn ${historyLength}):`, e.message);
-             // Recovery Protocol: Pivot to a high-entropy fallback based on turn count to avoid repetition
-             let recoveryQuestion = "I see. Moving forward, could you deep-dive into the architectural complexity of your most recent engineering project and why you chose that particular technical approach?";
-             if (historyLength === 0) recoveryQuestion = "Welcome to the elite assessment program. To begin, could you provide a comprehensive introduction to your professional journey and key technical milestones?";
-             if (historyLength === 2) recoveryQuestion = "Interesting. Now, specifically regarding our firm and the role, why did you decide to target this position and what unique value do you bring to our culture?";
-             if (historyLength > 10) recoveryQuestion = "Transitioning to system design: If you were tasked to scale your most successful project to 10x its current load, what would be the first bottleneck you'd address and why?";
+             console.error(`Brain Overload - Fallback Active (Turn ${historyLength}):`, e.message);
+             // HIGH-ENTROPY Turn-Based Recovery Set to Ensure 100% Unique Experience Even on Failure
+             const turnFallbacks = {
+                 0: "Welcome. To start, could you provide a high-level architectural overview of the most complex system you've built and the primary scaling challenge you solved?",
+                 2: "Interesting. Thinking back to a time when your technical solution failed in production, how did you analyze the root cause and what permanent engineering changes did you implement?",
+                 4: "Let's pivot to your tech stack. Looking at your projects, why did you choose that specific framework over the alternatives, and what trade-offs did you make in the process?",
+                 6: "In terms of collaboration, have you ever had to push back on a Product Manager's requirement for technical reasons? Walk me through that negotiation.",
+                 8: "Transitioning to System Design: If you had to re-architect your most successful project to handle 100x the current traffic using only serverless technologies, how would your design change?",
+                 10: "Let's look at algorithmic efficiency: If you were tasked with building a real-time analytics engine for millions of concurrent users, what data structures would you prioritize for low-latency writes?"
+             };
+             
+             const recoveryQuestion = turnFallbacks[historyLength] || "I see. Moving forward, could you deep-dive into the technical trade-offs you've made in your recent software architecture decisions and why they were necessary?";
 
              return {
-                answer_analysis: "Adaptive recovery mode active.",
+                answer_analysis: "Adaptive neural recovery active.",
                 next_question: recoveryQuestion,
                 is_end: false,
                 turn_score: 5
