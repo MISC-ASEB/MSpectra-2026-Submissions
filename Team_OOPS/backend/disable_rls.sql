@@ -1,0 +1,8 @@
+-- Disable Row-Level Security on all tables so your backend can freely insert/read data!
+
+ALTER TABLE users DISABLE ROW LEVEL SECURITY;
+ALTER TABLE resumes DISABLE ROW LEVEL SECURITY;
+ALTER TABLE job_descriptions DISABLE ROW LEVEL SECURITY;
+ALTER TABLE interviews DISABLE ROW LEVEL SECURITY;
+ALTER TABLE messages DISABLE ROW LEVEL SECURITY;
+ALTER TABLE scores DISABLE ROW LEVEL SECURITY;

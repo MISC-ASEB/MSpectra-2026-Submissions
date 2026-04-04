@@ -1,0 +1,16 @@
+{
+  "name": "haveloc",
+  "version": "1.0.0",
+  "description": "Because this is a decoupled frontend and backend, you need to run them on separate terminal processes. Additionally, if you have old processes stuck running on your ports (5000 and 5173), you need to kill them first.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently \"cd backend && npm run dev\" \"cd frontend && npm run dev\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
