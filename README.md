@@ -1,34 +1,108 @@
-# MSpectra Hackathon 2026 - Official Submissions
+AI Task Scheduler
 
-Welcome to the central submission repository for MSpectra 2026! 
+An intelligent, automated task scheduling system that combines AI-generated content, email automation, and a modern interactive dashboard to streamline daily workflows.
 
-## 📌 Submission Instructions for Teams
+✨ Overview
 
-To avoid merge conflicts, NO TEAM is allowed to push directly to this repository. You must use the Fork & Pull Request workflow.
+AI Task Scheduler is a lightweight yet powerful web application that allows users to:
 
-### Step 1: Fork & Clone (Tonight)
-1. The Team Lead must click the **Fork** button at the top right of this repository. This creates a copy in your personal GitHub account.
-2. Clone your forked repository to your local machine:
-   `git clone https://github.com/YOUR-USERNAME/MSpectra-2026-Submissions.git`
+Schedule tasks with precise date and time
+Automatically generate AI-powered content
+Send emails or reminders without manual intervention
+Track task status in real time (Pending / Completed)
+Manage tasks through a clean, modern UI
 
-### Step 2: Create Your Team Folder (Tonight)
-1. Inside the cloned repository, create a new folder with your exact team name (e.g., `Team_YMCA`).
-2. Move all of your project code into this folder. 
-3. Inside your team folder, create a `README.md` that includes:
-   - **Team Name & Member Names**
-   - **Assigned Problem Statement / Company**
-   - **Tech Stack Used**
+This project demonstrates the integration of automation + AI + frontend UX into a single cohesive system.
 
-### Step 3: Push & Open a Pull Request (Tonight)
-1. Commit and push the code to your forked repository.
-2. Come back to this official MISC repository and click **Pull Requests** -> **New Pull Request**.
-3. Title the Pull Request with your Team Name (e.g., `Submission: Team YMCA`).
-4. Click **Create Pull Request**.
+⚙️ Features
+🧠 AI-Powered Content Generation
+Uses Sarvam AI API to generate:
+Professional email drafts
+Smart reminders
+⏰ Automated Task Execution
+Background scheduler continuously monitors tasks
+Executes tasks when conditions are met
+📧 Email Automation
+Sends emails via Gmail SMTP
+Supports:
+AI-generated email drafts
+Reminder notifications
+📋 Task Management Dashboard
+View all tasks in real time
+Status indicators:
+🟡 Pending
+🟢 Done
+Delete tasks instantly
+🎨 Modern UI (Antigravity Design)
+Glassmorphism interface
+Smooth animations and transitions
+Fully responsive layout
+Clean and minimal UX
+🏗️ Tech Stack
 
-### Step 4: Day 2 Updates (4th April)
-Tomorrow, as you finish features and deploy your app, simply commit and push the changes to your local fork. **Your Pull Request will automatically update!** 
+Backend
 
-By 1:00 PM Tomorrow, your team folder's `README.md` MUST be updated to include:
-- 🔗 **Live Deployment Link** (Vercel/Railway/Cloudflare)
-- 🎥 **Link to your Video Demo (Public link obtained using Google Drive or OneDrive)**
-- 📊 **Link to your Presentation (PPT)**
+Python
+Flask
+Threading (for scheduler)
+
+Frontend
+
+HTML + CSS + Vanilla JavaScript
+Glassmorphism + animated UI
+
+APIs & Services
+
+Sarvam AI API (text generation)
+Gmail SMTP (email delivery)
+
+Storage
+
+CSV (lightweight local database)
+🔐 Security
+
+Sensitive credentials are securely handled using environment variables.
+
+Required Environment Variables
+setx EMAIL_USER "your_email@gmail.com"
+setx EMAIL_PASS "your_app_password"
+setx SARVAM_API_KEY "your_api_key"
+
+⚠️ Restart your terminal after running the above commands.
+
+🚀 Getting Started
+1. Clone the Repository
+git clone <your-repo-url>
+cd <your-project-folder>
+2. Install Dependencies
+pip install flask flask-cors requests
+3. Set Environment Variables
+
+Use the setx commands mentioned above.
+
+4. Run the Application
+python app.py
+5. Open in Browser
+http://127.0.0.1:5000
+🧠 How It Works
+User creates a task via the UI
+Task is stored in a CSV file
+Background scheduler checks tasks every 10 seconds
+When time matches:
+AI generates content (if needed)
+Email is sent automatically
+Task status updates to done
+📸 Key Highlights
+Real-time task updates without page reload
+Smooth animated UI interactions
+Fully automated workflow system
+Clean separation of backend and frontend logic
+📈 Future Improvements
+🔐 User authentication system
+🗄️ Database integration (MongoDB / PostgreSQL)
+📊 Task filtering (Pending / Done views)
+✏️ Edit task functionality
+☁️ Cloud deployment (Render / AWS / Vercel)
+📱 Mobile app version
+PPT: https://gamma.app/docs/AI-Scheduler-47i9iu7q3tl4d0p
+Video link: https://drive.google.com/file/d/1n8w8S7-dIGYFXPh1Klme0VEhID-V0mh9/view?usp=sharing
