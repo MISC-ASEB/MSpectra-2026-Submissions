@@ -75,6 +75,8 @@ app.post("/process-audio", upload.single("audio"), async (req, res) => {
 });
 
 app.post("/speak", async (req, res) => {
+  console.log("🔑 ElevenLabs key exists:", !!process.env.ELEVENLABS_API_KEY);
+  console.log("📝 Text received:", req.body?.text?.slice(0, 50));
   const { text, language } = req.body;
 
   if (!text) return res.status(400).json({ error: "No text provided" });
