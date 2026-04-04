@@ -112,3 +112,37 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, "0.0.0.0", () => {  // ✅ add "0.0.0.0" 
   console.log(`Server running on port ${PORT}`);
 });
+app.post("/process-audio", upload.single("audio"), async (req, res) => {
+  if (!req.file) return res.status(400).json({ error: "No audio file received" });
+  
+  const filePath = req.file.path;
+  try {
+    console.log("▶️ Step 1: transcribing...");
+    const transcript = await transcribeAudio(filePath);
+    console.log("✅ Transcript:", transcript);
+
+    console.log("▶️ Step 2: analyzing...");
+    const analysis = await analyzeComplaint(transcript);
+    console.log("✅ Analysis:", analysis);
+
+    console.log("▶️ Step 3: generating response...");
+    const response = await generateResponse(transcript, analysis);
+    console.log("✅ Response:", response);
+
+    await supabase.from("support_interactions").insert([{
+      transcript,
+      intent: analysis.intent,
+      sentiment: analysis.sentiment,
+      problem_type: analysis.problem_type,
+      language: analysis.language,
+    }]);
+
+    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    res.json({ transcript, response, analysis });
+
+  } catch (err) {
+    console.error("❌ Failed:", err.response?.data || err.message);
+    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    res.status(500).json({ error: err.message });
+  }
+});
