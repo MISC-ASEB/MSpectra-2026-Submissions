@@ -1,0 +1,23 @@
+[
+  {
+    "order_id": "48291",
+    "customer_phone": "9999999999",
+    "status": "Out for delivery",
+    "eta": "Today before 8 PM",
+    "summary": "Blue wireless headset"
+  },
+  {
+    "order_id": "55120",
+    "customer_phone": "8888888888",
+    "status": "Delivered",
+    "eta": "Delivered on 2026-04-01",
+    "summary": "Kitchen mixer"
+  },
+  {
+    "order_id": "90017",
+    "customer_phone": "7777777777",
+    "status": "Processing",
+    "eta": "Ships tomorrow",
+    "summary": "Cotton kurta"
+  }
+]

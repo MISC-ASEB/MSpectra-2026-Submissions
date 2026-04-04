@@ -1,0 +1,9 @@
+; Sample Asterisk dialplan for hackathon demo
+; Adjust paths and sound handling for your machine.
+; Start the FastAPI app first on http://127.0.0.1:8000
+
+[voice-agent-demo]
+exten => 7000,1,NoOp(Voice Agent Demo)
+ same => n,Answer()
+ same => n,AGI(C:\Voice Agent\asterisk\voice_agent_agi.py,http://127.0.0.1:8000)
+ same => n,Hangup()
