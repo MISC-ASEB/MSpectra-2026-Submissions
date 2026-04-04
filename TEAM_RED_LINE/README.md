@@ -5,7 +5,7 @@ S LALITHYA VARMA [BL.AI.U4AID24062]
 K VENKATA KRISHNA [BL.AI.U4AID24035]
 A ASWAN SHAREEN [BLL.AI.U4AID24072]
 
-PROBLEM STATEMENT [FORM TB SOLUTIONS]:
+PROBLEM STATEMENT [FROM TB SOLUTIONS]:
  Persistent Tracking of Cylindrical Objects on Conveyor Systems
 In modern manufacturing and logistics environments, conveyor belt systems are
 widely used to transport cylindrical objects continuously across different
