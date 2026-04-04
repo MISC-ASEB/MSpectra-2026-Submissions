@@ -1,0 +1,10 @@
+fastapi==0.115.11
+uvicorn[standard]==0.34.0
+supabase==2.5.1
+boto3==1.34.131
+python-dotenv==1.0.1
+httpx==0.27.0
+aiofiles==24.1.0
+python-multipart==0.0.9
+groq==0.30.0
+python-dotenv==1.0.1
