@@ -12,7 +12,9 @@ if (!fs.existsSync("uploads")) {
   fs.mkdirSync("uploads");
 }
 const app = express();
-app.use(cors());
+app.use(cors({
+  origin: ["linguacall-k7iu.vercel.app", "http://localhost:3000"]
+}));
 app.use(express.json());
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY);
