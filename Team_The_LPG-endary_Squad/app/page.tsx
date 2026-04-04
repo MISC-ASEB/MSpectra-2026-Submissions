@@ -7,26 +7,9 @@ import { AnonymizeButton } from "@/components/anonymize-button"
 import { ProtectedDataTypes } from "@/components/protected-data-types"
 
 export default function PrivacyGuardDashboard() {
-  const [securityLevel, setSecurityLevel] = useState<"balanced" | "strict">("balanced")
+  const [securityLevel, setSecurityLevel] = useState<"balanced" | "strict" | "advanced">("balanced")
 
-  const [rawData, setRawData] = useState(
-    `{
-  "user": {
-    "name": "John Smith",
-    "email": "john.smith@company.com",
-    "phone": "+1-555-123-4567",
-    "ssn": "123-45-6789",
-    "address": "123 Main St, New York, NY 10001",
-    "credit_card": "4532-1234-5678-9012",
-    "dob": "1985-03-15"
-  },
-  "transaction": {
-    "amount": 2500.00,
-    "merchant": "TechCorp Inc",
-    "timestamp": "2024-01-15T14:30:00Z"
-  }
-}`
-  )
+  const [rawData, setRawData] = useState("")
 
   const [anonymizedData, setAnonymizedData] = useState("")
   const [isProcessing, setIsProcessing] = useState(false)
@@ -41,7 +24,10 @@ export default function PrivacyGuardDashboard() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ text: rawData }),
+        body: JSON.stringify({
+          text: rawData,
+          mode: securityLevel
+        }),
       })
 
       const data = await res.json()

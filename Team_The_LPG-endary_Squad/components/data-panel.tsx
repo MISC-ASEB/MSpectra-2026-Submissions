@@ -76,7 +76,7 @@ export function DataPanel({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           readOnly={readOnly}
-          placeholder={readOnly ? "Anonymized data will appear here..." : "Enter raw data..."}
+          placeholder={readOnly ? "Anonymized data will appear here..." : "Paste raw sensor data here..."}
           className={`
             w-full h-64 md:h-80 p-4 
             bg-[var(--cyber-navy)] 

@@ -1,11 +1,12 @@
 "use client"
 
-import { Wifi, Mail, Hash, MapPin, Fingerprint } from "lucide-react"
+import { Wifi, Mail, Hash, CreditCard, MapPin, Fingerprint } from "lucide-react"
 
 const dataTypes = [
   { icon: Wifi, label: "IP Addresses" },
   { icon: Mail, label: "Emails" },
   { icon: Hash, label: "Phone Numbers" },
+  { icon: CreditCard, label: "Social Security Number" },
   { icon: MapPin, label: "GPS Coords" },
   { icon: Fingerprint, label: "User IDs" },
 ]

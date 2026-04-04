@@ -3,8 +3,8 @@
 import { Shield } from "lucide-react"
 
 interface HeaderProps {
-  securityLevel: "balanced" | "strict"
-  onSecurityLevelChange: (level: "balanced" | "strict") => void
+  securityLevel: "balanced" | "strict" | "advanced"
+  onSecurityLevelChange: (level: "balanced" | "strict" | "advanced") => void
 }
 
 export function Header({ securityLevel, onSecurityLevelChange }: HeaderProps) {
@@ -57,6 +57,16 @@ export function Header({ securityLevel, onSecurityLevelChange }: HeaderProps) {
             }`}
           >
             Strict
+          </button>
+          <button
+            onClick={() => onSecurityLevelChange("advanced")}
+            className={`px-4 py-2 text-sm font-medium rounded-md transition-all duration-300 ${
+              securityLevel === "advanced"
+                ? "bg-gradient-to-r from-purple-500 to-indigo-500 text-white shadow-lg shadow-purple-500/30"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            Advanced
           </button>
         </div>
       </div>
