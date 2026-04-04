@@ -3,7 +3,9 @@
     {
       "src": "Team_OOPS/frontend/package.json",
       "use": "@vercel/static-build",
-      "config": { "distDir": "Team_OOPS/frontend/dist" }
+      "config": {
+        "distDir": "dist"
+      }
     }
   ],
   "routes": [
