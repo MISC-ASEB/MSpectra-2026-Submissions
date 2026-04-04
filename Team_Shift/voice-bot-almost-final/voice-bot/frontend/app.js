@@ -23,7 +23,7 @@ btn.addEventListener("click", async () => {
       formData.append("audio", audioBlob, "recording.webm");
 
       try {
-        const res = await fetch("http://localhost:3000/process-audio", {
+        const res = await fetch("https://zestful-recreation-production-8b8a.up.railway.app/process-audio", {
           method: "POST",
           body: formData,
         });
