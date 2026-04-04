@@ -498,7 +498,11 @@
       let chunks = [];
       let isRecording = false;
       let currentStep = null;
-      const MIN_RECORDING_BYTES = 1024;
+      let recordingStartedAt = 0;
+        let suppressClickUntil = 0;
+        let suppressMouseUntil = 0;
+      const MIN_RECORDING_BYTES = 256;
+      const MIN_RECORDING_MS = 500;
 
       function setStatus(message) {
         statusText.textContent = message;
@@ -567,7 +571,8 @@
           const extension = mime.includes("mp4") ? "m4a" : mime.includes("ogg") ? "ogg" : "webm";
           const blob = new Blob(chunks, { type: mime });
           chunks = [];
-          if (blob.size < MIN_RECORDING_BYTES) {
+          const durationMs = recordingStartedAt ? Date.now() - recordingStartedAt : 0;
+          if (blob.size < MIN_RECORDING_BYTES && durationMs < MIN_RECORDING_MS) {
             talkButton.disabled = false;
             talkButton.classList.remove("recording");
             talkButton.textContent = "Hold to Talk";
@@ -716,6 +721,7 @@
         try {
           await ensureRecorder();
           chunks = [];
+          recordingStartedAt = Date.now();
           mediaRecorder.start();
           isRecording = true;
           talkButton.classList.add("recording");
@@ -736,6 +742,7 @@
         } catch (error) {
           console.warn("Could not flush recorder data before stop:", error);
         }
+        recordingStartedAt = recordingStartedAt || Date.now();
         mediaRecorder.stop();
         setStatus("Uploading your audio...");
       }
@@ -754,6 +761,7 @@
         talkButton.classList.remove("recording");
         talkButton.textContent = "Hold to Talk";
         isRecording = false;
+        recordingStartedAt = 0;
         setStatus("Call ended. Enter a 10-digit contact number to start a new session.");
       }
 
@@ -762,22 +770,39 @@
       englishButton.addEventListener("click", () => sendLanguageChoice("1", "English"));
       hindiButton.addEventListener("click", () => sendLanguageChoice("2", "Hindi"));
 
-      talkButton.addEventListener("mousedown", beginRecording);
-      talkButton.addEventListener("mouseup", endRecording);
+        talkButton.addEventListener("mousedown", (event) => {
+          if (Date.now() < suppressMouseUntil) {
+            event.preventDefault();
+            return;
+          }
+          beginRecording();
+        });
+        talkButton.addEventListener("mouseup", (event) => {
+          if (Date.now() < suppressMouseUntil) {
+            event.preventDefault();
+            return;
+          }
+          endRecording();
+        });
       talkButton.addEventListener("mouseleave", () => {
         if (isRecording) endRecording();
       });
 
-      talkButton.addEventListener("touchstart", (event) => {
-        event.preventDefault();
-        if (isRecording) {
-          endRecording();
-        } else {
-          beginRecording();
-        }
+        talkButton.addEventListener("touchstart", (event) => {
+          event.preventDefault();
+          suppressClickUntil = Date.now() + 1000;
+          suppressMouseUntil = Date.now() + 1000;
+          if (isRecording) {
+            endRecording();
+          } else {
+            beginRecording();
+          }
       }, { passive: false });
 
       talkButton.addEventListener("click", () => {
+        if (Date.now() < suppressClickUntil) {
+          return;
+        }
         if (window.matchMedia("(pointer: coarse)").matches) {
           if (isRecording) {
             endRecording();
