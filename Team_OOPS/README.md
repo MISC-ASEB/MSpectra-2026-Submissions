@@ -6,6 +6,8 @@
 - **Member 2**: Kuber Ram K
 - **Member 3**: Gokul J
 - **Member 4**: Ganesh
+- USE THIS DRIVE LINK FOR PPT ,SCREEN RECORD AND RUNBOOK
+- https://drive.google.com/drive/folders/1iVXpEW9sSZJNmdfvOGCE20d_IFr7IkT3?usp=drive_link
 
 ## 🎯 Assigned Problem Statement / Company
 - **Project**: INTERVYO AI — High-Fidelity Autonomous AI Interviewer
@@ -18,10 +20,7 @@
 - **Persistence Layer**: Supabase (PostgreSQL)
 - **Audio Sync**: Web Speech API (Automatic Transmit Engine)
 
-## 🔗 Live Deployment & Deliverables (Day 2 Updates)
-- **Live Deployment Link**: https://team-oops-intervyo-ai.vercel.app/
-- **Video Demo Link**: [Demo Link Placeholder]
-- **Presentation (PPT)**: [PPT Link Placeholder]
+
 
 ## 🚀 Key Innovation Highlights
 1. **Hands-Free Protocol**: Real-time voice interaction with automatic 1.5s gap transmission—zero manual input required.
