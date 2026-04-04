@@ -70,6 +70,6 @@ We built an intelligent LLM-powered voice agent using Asterisk that handles real
 ---
 
 ## 🔗 Day 2 Deliverables (Submission Links)
-* **📊 Presentation (PPT):** [View Presentation](https://app.presentations.ai/view/SEI5C0rDlI)
-* **🎥 Video Demo:** `[Insert Public Video Demo Link Here]`
+* **📊 Presentation (PPT):** [View Presentation](https://canva.link/zb1jm6lkgr6weyx)
+* **🎥 Video Demo:** `[Insert Public Video Demo Link Herehttps://drive.google.com/file/d/1ekeHSliYZKV84E_f1EJKAN4NgiNVJdrF/view?usp=drive_link]`
 * **🌐 Live Deployment:** `[Insert Live Deployment Link Here]`
