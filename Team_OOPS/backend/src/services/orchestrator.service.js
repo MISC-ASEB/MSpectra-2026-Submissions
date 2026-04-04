@@ -144,25 +144,45 @@ class OrchestratorService {
     }
 
     async evaluateInterviewCompletion(interviewData, chatHistory) {
-         const systemPrompt = `You are a Hiring Committee Evaluator. Analyze the interaction and provide a final scorecard.
+         const systemPrompt = `You are a Senior Technical Hiring Committee Lead. 
+         Analyze the full transcript and determine if the candidate is "Selected" or "Not Selected".
+         
          Provide EXACTLY this JSON structure:
          {
-            "technical_score": 1,
-            "communication_score": 1,
-            "overall_score": 1,
-            "feedback": "Deep-dive qualitative summary",
-            "strengths": [".."],
-            "improvements": [".."]
+            "status": "Selected" | "Not Selected",
+            "technical_score": 0-100,
+            "communication_score": 0-100,
+            "overall_score": 0-100,
+            "feedback": "Deep-dive qualitative executive summary of the performance",
+            "strengths": ["Top 3 technical or soft skill highlights"],
+            "improvements": ["Top 3 critical areas for professional development"]
          }`;
-
-         const prompt = `Full Transcript Protocol: \n${chatHistory.map(msg => msg.role + ': ' + msg.content).join('\n')}`;
-
+ 
+         const prompt = `
+         CANDIDATE: ${interviewData?.candidate_name || 'Protocol_Subject'}
+         ROLE: ${interviewData?.job_description || 'N/A'}
+         FULL_TRANSCRIPT:
+         ${chatHistory.map(msg => msg.role.toUpperCase() + ': ' + msg.content).join('\n')}
+         
+         REASONING: Evaluate objectively based on the technical depth and communication clarity shown.
+         `;
+ 
          try {
              const responseText = await this.callAI(prompt, systemPrompt);
              const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-             return JSON.parse(jsonMatch ? jsonMatch[0] : responseText);
+             const cleanedJSON = jsonMatch ? jsonMatch[0] : responseText;
+             return JSON.parse(cleanedJSON.replace(/\`\`\`json/g, '').replace(/\`\`\`/g, '').trim());
          } catch (e) {
-             return { technical_score: 70, overall_score: 70, feedback: "Evaluation node failure. Manual review required.", strengths: [], improvements: [] };
+             console.error("Evaluation Protocol Error:", e.message);
+             return { 
+                status: "Analysis Offline",
+                technical_score: 0, 
+                communication_score: 0,
+                overall_score: 0, 
+                feedback: "Neural evaluation was interrupted. Please review logs for raw metrics.", 
+                strengths: ["Data Integrity maintained"], 
+                improvements: ["System recalibration required"] 
+             };
          }
     }
 }

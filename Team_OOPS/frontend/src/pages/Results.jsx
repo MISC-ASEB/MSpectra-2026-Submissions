@@ -26,19 +26,20 @@ const Results = () => {
     { subject: 'Confidence', value: 85, fullMark: 100 },
   ];
 
-  const isHired = result.overall_score >= 70;
+   const isHired = result.status === "Selected";
+   const statusColor = isHired ? 'text-emerald-400' : 'text-rose-500';
 
-  return (
-    <div className="flex-1 p-8 max-w-6xl mx-auto w-full">
-      <div className="mb-8 text-center mt-4">
-        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="inline-block p-4 rounded-full bg-black/40 border border-white/10 mb-4">
-           {isHired ? <CheckCircle className="w-16 h-16 text-green-400" /> : <AlertTriangle className="w-16 h-16 text-yellow-500" />}
-        </motion.div>
-        <h1 className="text-4xl font-bold mb-2">Interview Completed</h1>
-        <p className={`text-xl font-medium ${isHired ? 'text-green-400' : 'text-gray-400'}`}>
-          {isHired ? 'Strong Hire Recommendation' : 'Keep Practicing'}
-        </p>
-      </div>
+   return (
+     <div className="flex-1 p-8 max-w-6xl mx-auto w-full">
+       <div className="mb-8 text-center mt-4">
+         <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="inline-block p-4 rounded-full bg-black/40 border border-white/10 mb-4">
+            {isHired ? <CheckCircle className="w-16 h-16 text-emerald-400" /> : <AlertTriangle className="w-16 h-16 text-rose-500" />}
+         </motion.div>
+         <h1 className="text-4xl font-bold mb-2">Technical Assessment Result</h1>
+         <p className={`text-2xl font-black uppercase tracking-[0.2em] ${statusColor}`}>
+           {result.status || (isHired ? "SELECTED" : "NOT SELECTED")}
+         </p>
+       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         
