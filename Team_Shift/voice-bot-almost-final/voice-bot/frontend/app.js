@@ -18,7 +18,7 @@ btn.addEventListener("click", async () => {
     mediaRecorder.onstop = async () => {
       status.textContent = "⏳ Processing your voice...";
 
-      const recordingBlob = new Blob(audioChunks, { type: "audio/webm" }); // ✅ renamed
+      const recordingBlob = new Blob(audioChunks, { type: "audio/webm" });
       const formData = new FormData();
       formData.append("audio", recordingBlob, "recording.webm");
 
@@ -41,34 +41,35 @@ btn.addEventListener("click", async () => {
         const lang = data.analysis?.language?.toLowerCase() || "english";
 
         try {
-  const ttsRes = await fetch("https://zestful-recreation-production-8b8a.up.railway.app/speak", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text: data.response, language: lang }),
-  });
+          const ttsRes = await fetch("https://zestful-recreation-production-8b8a.up.railway.app/speak", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: data.response, language: lang }),
+          });
 
-  if (!ttsRes.ok) throw new Error("ElevenLabs failed");
+          if (!ttsRes.ok) throw new Error("ElevenLabs failed");
 
-  const ttsBlob = await ttsRes.blob();
-  const audioUrl = URL.createObjectURL(ttsBlob);
-  const audio = new Audio(audioUrl);
-  audio.play();
+          const ttsBlob = await ttsRes.blob();
+          const audioUrl = URL.createObjectURL(ttsBlob);
+          const audio = new Audio(audioUrl);
+          audio.play();
 
-} catch (ttsErr) {
-  console.warn("⚠️ ElevenLabs failed, using browser TTS");
-  const utterance = new SpeechSynthesisUtterance(data.response);
-  const langMap = {
-    "hindi": "hi-IN", "tamil": "ta-IN", "telugu": "te-IN",
-    "french": "fr-FR", "spanish": "es-ES", "arabic": "ar-SA", "english": "en-US",
-  };
-  utterance.lang = langMap[lang] || "en-US";
-  utterance.rate = 0.9;
-  speechSynthesis.speak(utterance);
-}
+        } catch (ttsErr) {
+          console.warn("⚠️ ElevenLabs failed, using browser TTS");
+          const utterance = new SpeechSynthesisUtterance(data.response);
+          const langMap = {
+            "hindi": "hi-IN", "tamil": "ta-IN", "telugu": "te-IN",
+            "french": "fr-FR", "spanish": "es-ES", "arabic": "ar-SA", "english": "en-US",
+          };
+          utterance.lang = langMap[lang] || "en-US";
+          utterance.rate = 0.9;
+          speechSynthesis.speak(utterance);
+        } finally {
+          status.textContent = "✅ Done! Press button to speak again.";
+        }
 
-        status.textContent = "✅ Done! Press button to speak again.";
       } catch (err) {
-        status.textContent = "❌ Error: " + err.message; // ✅ shows actual error now
+        status.textContent = "❌ Error: " + err.message;
         console.error(err);
       }
     };
