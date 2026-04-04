@@ -16,16 +16,22 @@ if (!fs.existsSync("uploads")) {
 const app = express();
 
 const corsOptions = {
-  origin: [
-    "https://linguacall-k7iu.vercel.app",
-    "http://localhost:3000",
-    "http://localhost:5173"  // add this if you use Vite locally
-  ],
+  origin: function (origin, callback) {
+    const allowed = [
+      "https://linguacall-k7iu.vercel.app",
+      "http://localhost:3000",
+      "http://localhost:5173"
+    ];
+    if (!origin || allowed.includes(origin) || origin.endsWith(".vercel.app")) {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS"));
+    }
+  },
   methods: ["GET", "POST", "OPTIONS"],
   allowedHeaders: ["Content-Type"],
   credentials: false
 };
-
 app.use(cors(corsOptions));         // ✅ apply CORS to all routes
 app.options("*", cors(corsOptions)); // ✅ handle preflight with SAME config
 app.use(express.json());      
