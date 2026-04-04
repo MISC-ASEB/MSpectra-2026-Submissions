@@ -1,8 +1,0 @@
-{
-  "name": "mspectra-root",
-  "version": "1.0.0",
-  "scripts": {
-    "build": "cd Team_OOPS/frontend && npm install && npm run build && cp -r dist ../../"
-  },
-  "dependencies": {}
-}
