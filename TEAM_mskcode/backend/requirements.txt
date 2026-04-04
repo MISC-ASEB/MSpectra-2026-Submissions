@@ -1,6 +1,11 @@
-fastapi==0.111.0
-uvicorn==0.30.1
-python-multipart==0.0.9
-ultralytics==8.2.0
-opencv-python-headless==4.9.0.80
-numpy==1.26.4
+fastapi
+uvicorn
+ultralytics
+opencv-python-headless
+numpy
+python-multipart
+Cython
+h5py
+six
+scipy
+torchreid @ git+https://github.com/KaiyangZhou/deep-person-reid.git
