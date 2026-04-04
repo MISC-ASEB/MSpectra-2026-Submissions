@@ -73,13 +73,16 @@ class OrchestratorService {
          Entropy: ${entropySeed}
 
          STRICT PROTOCOL:
+         0. PHASE 0 (VALIDATION): On TURN 0, you MUST compare the Resume Context with the Target Skills. If they are logically incompatible (e.g., Target Skills is for 'Java Developer' but Resume contains NO mention of Java), you MUST respond with a JSON object stating: "next_question": "ERROR: Protocol Halt. Resume and job requirements not matching.", "is_end": true.
+         
          1. CONTEXTUAL FOLLOW-UP: Every question MUST explicitly reference a keyword or concept from the candidate's LAST response. Treat the interview as a single, deep conversation.
          2. RESUME ANCHORING: Use the Resume Context to ask about specific projects, technical decisions, and architecture tradeoffs.
          3. NO REPETITION: Forbidden motifs: ${forbiddenText}. If a theme is listed, pivot to a new skill immediately.
          4. TURN-BASED ESCALATION:
-            - Turn 0-4: Leadership, Behavioral, Resume Projects.
-            - Turn 5-10: Deep Technical System Design/Architecture.
-            - Turn 11-15: Technical Problem Solving / LLD Logic.
+            - Turn 0: Perform PHASE 0 validation, then proceed if matched.
+            - Turns 1-5: Behavioral/Background (Resume-based).
+            - Turns 6-11: Technical Architecture/System Design (Resume-based).
+            - Turns 12-16: Coding/LLD Scenarios.
          5. ONE QUESTION AT A TIME: NEVER ask multiple questions in one turn.
          6. JSON OUTPUT ONLY.`;
 
