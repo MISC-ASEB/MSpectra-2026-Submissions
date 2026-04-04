@@ -1,0 +1,95 @@
+import express from "express";
+import multer from "multer";
+import cors from "cors";
+import dotenv from "dotenv";
+import { transcribeAudio, analyzeComplaint, generateResponse } from "./aiProcessor.js";
+import { createClient } from "@supabase/supabase-js";
+import fs from "fs";
+import axios from "axios";
+
+dotenv.config();
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY);
+
+const storage = multer.diskStorage({
+  destination: "uploads/",
+  filename: (req, file, cb) => {
+    cb(null, Date.now() + ".webm");
+  }
+});
+const upload = multer({ storage });
+
+app.get("/", (req, res) => {
+  res.send("LinguaCall AI Backend Running");
+});
+
+app.post("/process-audio", upload.single("audio"), async (req, res) => {
+  const filePath = req.file.path;
+  try {
+    const transcript = await transcribeAudio(filePath);
+    const analysis = await analyzeComplaint(transcript);
+    const response = await generateResponse(transcript, analysis);
+
+    await supabase.from("support_interactions").insert([{
+      transcript,
+      intent: analysis.intent,
+      sentiment: analysis.sentiment,
+      problem_type: analysis.problem_type,
+      language: analysis.language,
+    }]);
+
+    fs.unlinkSync(filePath);
+
+    res.json({ transcript, response, analysis });
+  } catch (err) {
+    console.error(err);
+    fs.unlinkSync(filePath);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/speak", async (req, res) => {
+  const { text, language } = req.body;
+
+  const voiceMap = {
+    "hindi": "pNInz6obpgDQGcFmaJgB",
+    "tamil": "pNInz6obpgDQGcFmaJgB",
+    "telugu": "pNInz6obpgDQGcFmaJgB",
+    "french": "VR6AewLTigWG4xSOukaG",
+    "spanish": "GBv7mTt0atIp3Br8iCZE",
+    "arabic": "pNInz6obpgDQGcFmaJgB",
+    "english": "21m00Tcm4TlvDq8ikWAM",
+  };
+
+  const voiceId = voiceMap[language?.toLowerCase()] || voiceMap["english"];
+
+  const response = await axios.post(
+    `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`,
+    {
+      text,
+      model_id: "eleven_turbo_v2",
+      voice_settings: {
+        stability: 0.5,
+        similarity_boost: 0.75,
+      },
+    },
+    {
+      headers: {
+        "xi-api-key": process.env.ELEVENLABS_API_KEY,
+        "Content-Type": "application/json",
+      },
+      responseType: "arraybuffer",
+    }
+  );
+
+  res.set("Content-Type", "audio/mpeg");
+  res.send(response.data);
+});
+
+app.listen(process.env.PORT || 3000, () => {
+  console.log("Server running on port 3000");
+});
