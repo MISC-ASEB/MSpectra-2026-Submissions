@@ -1,12 +1,10 @@
-const { GoogleGenAI } = require('@google/genai');
+const { GoogleGenerativeAI } = require('@google/generative-ai');
 const dotenv = require('dotenv');
 
 dotenv.config();
 
-// Initializing modern @google/genai SDK (v1.x +)
-const client = new GoogleGenAI({ 
-    apiKey: process.env.GEMINI_API_KEY 
-});
+// Standard Official @google/generative-ai Initialization
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 const PROMPTS = {
     HR_AGENT: `You are a Lead Talent Acquisition partner at a top-tier venture capital firm. 
@@ -30,8 +28,8 @@ const PROMPTS = {
 class OrchestratorService {
     async callAI(prompt, systemPrompt = "") {
         try {
-            // Correct SDK call for @google/genai
-            const model = client.getGenerativeModel({ 
+            // Official SDK call for @google/generative-ai
+            const model = genAI.getGenerativeModel({ 
                 model: process.env.GEMINI_MODEL || "gemini-1.5-flash" 
             });
             
@@ -129,8 +127,9 @@ class OrchestratorService {
          Protocol: Analyze the last CANDIDATE response. If it's a short intro, pivot to a technical question from their Resume. If it's a technical answer, ask a follow-up or a new question.
          `;
 
+         let responseText = "";
          try {
-             let responseText = await this.callAI(prompt, systemPrompt);
+             responseText = await this.callAI(prompt, systemPrompt);
              
              // Bulletproof JSON Extraction
              let cleanedJSON = responseText;
