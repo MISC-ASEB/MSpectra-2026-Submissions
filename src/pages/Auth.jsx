@@ -147,6 +147,13 @@ const Auth = () => {
                         Access Portal
                     </h2>
 
+                    <button 
+                         onClick={() => navigate('/dashboard')}
+                         className="w-full py-4 mb-6 bg-primary text-black hover:bg-white transition-all flex items-center justify-center gap-3 font-black rounded-xl active:scale-95 shadow-xl shadow-primary/20 border-2 border-black animate-pulse"
+                    >
+                         🚀 GUEST START: NO LOGIN REQUIRED
+                    </button>
+
                     {error && <div className="bg-red-500/10 border border-red-500/40 text-red-500 p-3 rounded-lg text-xs mb-6 text-center font-bold tracking-tight">{error}</div>}
 
                     <div className="space-y-6">
