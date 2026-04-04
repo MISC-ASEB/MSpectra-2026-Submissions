@@ -8,7 +8,9 @@ import fs from "fs";
 import axios from "axios";
 
 dotenv.config();
-
+if (!fs.existsSync("uploads")) {
+  fs.mkdirSync("uploads");
+}
 const app = express();
 app.use(cors());
 app.use(express.json());
@@ -90,6 +92,8 @@ app.post("/speak", async (req, res) => {
   res.send(response.data);
 });
 
-app.listen(process.env.PORT || 3000, () => {
-  console.log("Server running on port 3000");
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });
