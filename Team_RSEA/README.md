@@ -77,3 +77,7 @@ Build a software solution that can:
 ## 📷️ Screen Recording Link 
 
 https://aseblr-my.sharepoint.com/:v:/g/personal/bl_en_u4cse23009_bl_students_amrita_edu/IQDLJXgfiLdAT4O2g_TSc79HAcgAwFZ1bRUpAEm6oJuaOO4?e=eCrhVF&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D
+
+## 📗 Presentation Link
+
+https://app.presentations.ai/view/a1zBumbCn6
