@@ -11,6 +11,7 @@ dotenv.config();
 if (!fs.existsSync("uploads")) {
   fs.mkdirSync("uploads");
 }
+const app = express();
 app.use(cors({
   origin: [
     "https://linguacall-k7iu.vercel.app",
