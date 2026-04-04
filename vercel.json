@@ -1,0 +1,22 @@
+{
+  "builds": [
+    {
+      "src": "Team_OOPS/frontend/package.json",
+      "use": "@vercel/static-build",
+      "config": { "distDir": "Team_OOPS/frontend/dist" }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "Team_OOPS/backend/index.js"
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/Team_OOPS/frontend/index.html"
+    }
+  ]
+}
