@@ -1,34 +1,75 @@
-# MSpectra Hackathon 2026 - Official Submissions
+# 🎙️ Project Epstein - MSpectra Hackathon 2026
 
-Welcome to the central submission repository for MSpectra 2026! 
+## 👥 Team Information
+* **Team Name:** Project Epstein
+* **Members:** 
+  * Shivam Verma
+  * Vastav Sarkar
+  * Ayush Kumar Singh
+  * Ayush Kumar Dubey
 
-## 📌 Submission Instructions for Teams
+---
 
-To avoid merge conflicts, NO TEAM is allowed to push directly to this repository. You must use the Fork & Pull Request workflow.
+## 🏢 Assigned Problem Statement
+**Company:** TB Solutions
 
-### Step 1: Fork & Clone (Tonight)
-1. The Team Lead must click the **Fork** button at the top right of this repository. This creates a copy in your personal GitHub account.
-2. Clone your forked repository to your local machine:
-   `git clone https://github.com/YOUR-USERNAME/MSpectra-2026-Submissions.git`
+### The Challenge
+In today’s global and linguistically diverse customer base, businesses often struggle to provide seamless and efficient customer support across multiple languages. Traditional call center systems rely heavily on human agents, leading to increased operational costs, longer response times, and inconsistent service quality. Customers may call support lines speaking different languages or even switch between languages within the same conversation, making it challenging for conventional systems to accurately understand and respond.
 
-### Step 2: Create Your Team Folder (Tonight)
-1. Inside the cloned repository, create a new folder with your exact team name (e.g., `Team_YMCA`).
-2. Move all of your project code into this folder. 
-3. Inside your team folder, create a `README.md` that includes:
-   - **Team Name & Member Names**
-   - **Assigned Problem Statement / Company**
-   - **Tech Stack Used**
+### Our Solution
+We built an intelligent LLM-powered voice agent using Asterisk that handles real-time customer interactions. The agent is capable of understanding multilingual speech input, identifying the intent of the caller, and autonomously resolving queries related to order status or lodging complaints. The system ensures smooth, natural, and context-aware conversations regardless of the language(s) used by the customer.
 
-### Step 3: Push & Open a Pull Request (Tonight)
-1. Commit and push the code to your forked repository.
-2. Come back to this official MISC repository and click **Pull Requests** -> **New Pull Request**.
-3. Title the Pull Request with your Team Name (e.g., `Submission: Team YMCA`).
-4. Click **Create Pull Request**.
+### Key Outcomes Expected & Achieved
+* Developed a voice-based AI agent integrated with Asterisk for handling inbound customer calls.
+* Enabled real-time multilingual speech recognition and understanding, including code-mixed language inputs.
+* Accurately classified customer intent into:
+  * Order status inquiries
+  * Complaint registration
+* Provided automated, context-aware responses using an LLM-based system.
+* Ensured seamless conversation flow with minimal latency and high accuracy.
+* Designed a scalable, robust, and adaptable system for different languages and accents.
 
-### Step 4: Day 2 Updates (4th April)
-Tomorrow, as you finish features and deploy your app, simply commit and push the changes to your local fork. **Your Pull Request will automatically update!** 
+---
 
-By 1:00 PM Tomorrow, your team folder's `README.md` MUST be updated to include:
-- 🔗 **Live Deployment Link** (Vercel/Railway/Cloudflare)
-- 🎥 **Link to your Video Demo (Public link obtained using Google Drive or OneDrive)**
-- 📊 **Link to your Presentation (PPT)**
+## 🛠️ Tech Stack Used
+
+**💻 Core Languages**
+* **JavaScript / Node.js** (v24+)
+* **Python 3**
+* **HTML5 & CSS3**
+
+**🧠 AI & Machine Learning**
+* **Groq API:** Cloud LLM (`llama-3.3-70b-versatile`) for lightning-fast intent recognition, slot filling, and real-time sentiment analysis.
+* **Ollama (Llama 3):** Local LLM processing fallback and pipeline generation.
+* **Whisper:** High-fidelity Speech-to-Text (STT) conversion.
+* **Piper / Coqui:** Fast, local Text-to-Speech (TTS) generation.
+
+**⚙️ Backend & APIs**
+* **FastAPI (Python):** Serves the REST API, chat session logic, and static frontend files.
+* **Node.js:** Handles the telephony, raw audio processing, and local AI scripts.
+* **Uvicorn:** ASGI web server for running the FastAPI application.
+* **Pydantic:** Enforces strict data validation for incoming API requests.
+
+**📞 Telephony & Audio Processing**
+* **Asterisk:** PBX system for handling VoIP calls.
+* **ARI (Asterisk REST Interface):** Call control and routing via the `ari-client` Node.js library.
+* **UDP Sockets & RTP Streaming:** Real-time external media streaming (`slin` format) from Asterisk.
+* **Raw Audio Manipulation:** On-the-fly conversion and buffering of 8kHz mono PCM to standard `.wav` files.
+* **Physical Audio I/O:** Direct reading and writing of audio files (`input.wav`, `output.wav`) for the AI pipeline.
+
+**🖥️ Frontend Architecture**
+* **Vanilla JavaScript:** Zero-dependency DOM manipulation, asynchronous Fetch API integration, and session state management.
+* **Vanilla CSS3:** Custom responsive styling utilizing CSS variables (`:root`), Flexbox, and custom keyframe animations.
+* **Google Fonts:** Typography powered by IBM Plex Sans & IBM Plex Mono.
+
+**🗄️ Environment & Version Control**
+* **Virtual Environments (`venv`):** Isolated dependency management for Python AI scripts (`python_scripts/`).
+* **NPM (`node_modules`):** Package management for Node.js backend dependencies.
+* **Git (`.gitignore`):** Version control configuration to exclude heavy audio files, modules, and virtual environments from the repository.
+
+---
+
+## 🔗 Day 2 Deliverables (Submission Links)
+* **📊 Presentation (PPT):** [View Presentation](https://app.presentations.ai/view/SEI5C0rDlI)
+* **🎥 Video Demo:** `[Insert Public Video Demo Link Here]`
+* **🌐 Live Deployment:** `[Insert Live Deployment Link Here]`
