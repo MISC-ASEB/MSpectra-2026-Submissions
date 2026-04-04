@@ -4,8 +4,4 @@ ultralytics
 opencv-python-headless
 numpy
 python-multipart
-Cython
-h5py
-six
 scipy
-torchreid @ git+https://github.com/KaiyangZhou/deep-person-reid.git
