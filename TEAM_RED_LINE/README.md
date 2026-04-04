@@ -52,5 +52,8 @@ Supporting Libraries:
 - PyTorch + CUDA: GPU-accelerated neural network inference
 - Roboflow: dataset management and annotation platform
 
+Link to access Video Demo : https://aseblr-my.sharepoint.com/:v:/g/personal/bl_ai_u4aid24035_bl_students_amrita_edu/IQBhhZ88dSFATI1GjxdLbpx6ASf9-1BBVlCQiS-p9HMQM3Q?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=JdqEKa
+
+Link to access Presentation : https://aseblr-my.sharepoint.com/:p:/g/personal/bl_ai_u4aid24035_bl_students_amrita_edu/IQBxEHmfqjYNSbGLwqmgXpWHAfE_r3HBM3uuyv0nzzBVzQ4?e=AgY1Wa
 Hardware: NVIDIA GeForce RTX 3050 6GB (CUDA 13.0)
 Language: Python 3.13
