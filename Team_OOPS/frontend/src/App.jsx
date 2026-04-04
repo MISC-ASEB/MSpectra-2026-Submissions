@@ -17,7 +17,7 @@ function App() {
           <Route path="/auth" element={<Auth />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/interview/:id" element={<Interview />} />
-          <Route path="/results/:id" element={<Results />} />
+          <Route path="/results" element={<Results />} />
         </Routes>
       </Layout>
     </Router>
