@@ -1,3 +1,4 @@
+import "dotenv/config"; 
 import Groq from "groq-sdk";
 import fs from "fs";
 import axios from "axios";
