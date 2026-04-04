@@ -142,7 +142,7 @@ const Interview = () => {
             const res = await fetch(`${API_URL}/interviews/conclude`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ interviewId: initialData?.interviewId || "elite-protocol-v2" })
+                body: JSON.stringify({ interviewId: interviewId })
             });
             const result = await res.json();
             navigate('/results', { state: { result } });
@@ -187,7 +187,7 @@ const Interview = () => {
             const res = await fetch(`${API_URL}/interviews/reply`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ interviewId: "elite-protocol-v2", candidateAnswer: text })
+                body: JSON.stringify({ interviewId: interviewId, candidateAnswer: text })
             });
             const data = await res.json();
             
@@ -320,28 +320,33 @@ const Interview = () => {
                 </div>
 
                 {/* Center/Right: IDE & Dialogue Mesh */}
-                <div className="flex-1 flex flex-col bg-black">
+                <div className="flex-1 flex flex-col bg-black relative">
                     {/* IDE SECTION */}
-                    <div className="flex-1 relative border-b border-white/5 flex flex-col">
-                        <div className="h-10 bg-white/[0.02] border-b border-white/5 flex items-center justify-between px-6">
-                            <div className="flex items-center gap-6">
-                                <div className="flex items-center gap-2 text-primary border-b border-primary h-full px-2">
+                    <div className="h-[45%] relative border-b border-white/5 flex flex-col bg-[#050505]">
+                        <div className="h-10 bg-white/[0.03] border-b border-white/5 flex items-center justify-between px-4">
+                            <div className="flex items-center gap-6 h-full">
+                                <div className="flex items-center gap-2 text-primary border-b-2 border-primary h-full px-2">
                                     <Code size={14} />
-                                    <span className="text-[10px] font-black uppercase tracking-widest">solution.js</span>
+                                    <span className="text-[10px] font-black uppercase tracking-[0.2em]">Solution.js</span>
                                 </div>
-                                <div className="flex items-center gap-2 text-white/20 hover:text-white/40 transition-colors cursor-not-allowed">
+                                <div className="flex items-center gap-2 text-white/20 hover:text-white/40 transition-colors h-full px-2 cursor-not-allowed">
                                     <FileText size={14} />
-                                    <span className="text-[10px] font-black uppercase tracking-widest">requirements.md</span>
+                                    <span className="text-[10px] font-black uppercase tracking-[0.2em]">Context.md</span>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-4">
-                                <button className="flex items-center gap-2 px-3 py-1 bg-primary/10 border border-primary/20 text-primary rounded text-[9px] font-black uppercase tracking-tighter hover:bg-primary hover:text-black transition-all">
-                                    <PlayCircle size={12} /> Execute Protocol
+                            <div className="flex items-center gap-3">
+                                <div className="flex items-center gap-2 px-2 py-1 bg-white/5 rounded border border-white/10">
+                                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                    <span className="text-[9px] font-black uppercase tracking-tighter text-white/40 italic">Syntax_Verified</span>
+                                </div>
+                                <button className="flex items-center gap-2 px-3 py-1 bg-primary/10 border border-primary/20 text-primary rounded text-[9px] font-black uppercase tracking-widest hover:bg-primary hover:text-black transition-all group">
+                                    <Play size={10} className="group-hover:translate-x-0.5 transition-transform" /> Sync_Deploy
                                 </button>
                             </div>
                         </div>
                         
-                        <div className="flex-1">
+                        <div className="flex-1 relative group overflow-hidden">
+                            <div className="absolute inset-0 bg-gradient-to-tr from-primary/5 to-transparent pointer-events-none z-10" />
                             <Editor 
                                 height="100%" 
                                 theme="vs-dark" 
@@ -350,26 +355,30 @@ const Interview = () => {
                                 onChange={setCode} 
                                 options={{ 
                                     minimap: { enabled: false }, 
-                                    fontSize: 15,
-                                    fontFamily: 'JetBrains Mono',
+                                    fontSize: 14,
+                                    fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
                                     backgroundColor: '#050505',
                                     lineNumbers: 'on',
                                     scrollBeyondLastLine: false,
-                                    padding: { top: 20 }
+                                    padding: { top: 20 },
+                                    cursorStyle: 'block',
+                                    renderLineHighlight: 'all',
+                                    activeParameterHint: true,
+                                    formatOnPaste: true,
+                                    wordWrap: 'on'
                                 }} 
                             />
                         </div>
 
                         {/* IDE Status Bar */}
-                        <div className="h-6 bg-white/[0.02] border-t border-white/5 flex items-center justify-between px-4 text-[9px] font-mono text-white/20">
-                            <div className="flex items-center gap-4">
-                                <span>UTF-8</span>
-                                <span>JavaScript</span>
-                                <span className="text-primary/40">Status: Standard_Compile</span>
+                        <div className="h-6 bg-black border-t border-white/5 flex items-center justify-between px-4 text-[8px] font-black uppercase tracking-widest text-white/20">
+                            <div className="flex items-center gap-4 italic opacity-50">
+                                <span>Encoding: UTF-8</span>
+                                <span className="flex items-center gap-1"><Shield size={8}/> Secure_Link</span>
                             </div>
                             <div className="flex items-center gap-4">
-                                <span>Ln 12, Col 4</span>
-                                <span>Spaces: 4</span>
+                                <span>JS Runtime: 2.1.0</span>
+                                <span className="text-primary/40">Status: Listening_Ready</span>
                             </div>
                         </div>
                     </div>
