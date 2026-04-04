@@ -14,27 +14,34 @@ if (supabaseUrl && supabaseAnonKey && supabaseUrl !== 'your_supabase_project_url
 exports.startInterview = async (req, res) => {
     try {
         const { candidateName, jobDescription, mode, roundType } = req.body;
-        
+        console.log(`[START_SESSION]: Initiating for ${candidateName}`);
+
         if (!req.file || !jobDescription) {
             return res.status(400).json({ error: 'Missing resume file or job description' });
         }
 
         let resumeText = '';
-        if (req.file.mimetype === 'application/pdf') {
-            const dataBuffer = fs.readFileSync(req.file.path);
-            const data = await pdfParse(dataBuffer);
-            resumeText = data.text;
-        } else {
-            resumeText = fs.readFileSync(req.file.path, 'utf-8');
+        try {
+            if (req.file.mimetype === 'application/pdf') {
+                const dataBuffer = fs.readFileSync(req.file.path);
+                const data = await pdfParse(dataBuffer);
+                resumeText = data.text;
+            } else {
+                resumeText = fs.readFileSync(req.file.path, 'utf-8');
+            }
+        } catch (e) {
+            resumeText = "RESUME_LOAD_ERROR: System falling back to job description context.";
+            console.error("PDF Parsing error:", e.message);
         }
-        fs.unlinkSync(req.file.path); 
+        if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path); 
 
-        if (!supabase) return res.status(500).json({ error: 'Supabase not configured' });
+        if (!supabase) return res.status(500).json({ error: 'Supabase configuration inaccessible.' });
 
+        // 1. Create the Interview instance
         const { data: interviewData, error: insertError } = await supabase
             .from('interviews')
             .insert([{
-                candidate_name: candidateName,
+                candidate_name: candidateName || 'Candidate',
                 resume_text: resumeText,
                 job_description: jobDescription,
                 mode: mode || 'practice',
@@ -44,20 +51,30 @@ exports.startInterview = async (req, res) => {
             .select()
             .single();
 
-        if (insertError) throw insertError;
-        const interviewId = interviewData.id;
+        if (insertError) {
+            console.error("Supabase Interview Insert Error:", insertError);
+            throw new Error(`DB_INSERT_FAILED: ${insertError.message}`);
+        }
 
-        // Start with Orchestrator
+        const interviewId = interviewData.id;
         const nextQ = await orchestratorService.generateNextQuestion(interviewData, []);
 
+        // 2. Persist the First Agent Contact
         await supabase.from('messages').insert([
-            { interview_id: interviewId, role: 'agent', agent_type: nextQ.agent_type, content: nextQ.next_question, topic: 'Introduction' }
+            { interview_id: interviewId, role: 'agent', content: nextQ.next_question }
         ]);
 
-        res.json({ interviewId, question: nextQ.next_question, agentType: nextQ.agent_type });
+        res.json({ 
+            interviewId, 
+            question: nextQ.next_question, 
+            agentType: nextQ.agent_type 
+        });
     } catch (error) {
-        console.error('Start Interview Error:', error);
-        res.status(500).json({ error: 'Failed to start interview session' });
+        console.error('Critical Start Protocol Failure:', error);
+        res.status(500).json({ 
+            error: 'Failed to start interview session', 
+            details: error.message 
+        });
     }
 };
 
@@ -65,33 +82,42 @@ exports.reply = async (req, res) => {
     try {
         const { interviewId, candidateAnswer } = req.body;
 
+        // 1. Persist candidate answer first
         await supabase.from('messages').insert([
             { interview_id: interviewId, role: 'candidate', content: candidateAnswer }
         ]);
 
         const { data: interview } = await supabase.from('interviews').select('*').eq('id', interviewId).single();
-        const { data: messages } = await supabase.from('messages').select('*').eq('interview_id', interviewId).order('created_at', { ascending: true });
-
-        const recentMessages = (messages || []).slice(-10);
         
-        const orchestrationData = await orchestratorService.generateNextQuestion(interview, recentMessages);
+        // 2. Fetch entire session stream with deterministic sort
+        const { data: messages } = await supabase.from('messages')
+            .select('*')
+            .eq('interview_id', interviewId)
+            .order('created_at', { ascending: true })
+            .order('id', { ascending: true }); // Secondary sort for identical timestamps
+
+        const mappedMessages = (messages || []).map(m => ({ 
+            role: m.role === 'candidate' ? 'user' : 'assistant', 
+            content: m.content 
+        }));
+        
+        const orchestrationData = await orchestratorService.generateNextQuestion(interview, mappedMessages);
 
         if (!orchestrationData.is_end) {
             await supabase.from('messages').insert([
-                { interview_id: interviewId, role: 'agent', agent_type: orchestrationData.agent_type, content: orchestrationData.next_question, score: orchestrationData.turn_score }
+                { interview_id: interviewId, role: 'agent', content: orchestrationData.next_question }
             ]);
         }
 
         res.json({ 
-            question: orchestrationData.next_question, 
+            next_question: orchestrationData.next_question, 
+            question: orchestrationData.next_question, // Alias for legacy frontend support
             analysis: orchestrationData.answer_analysis,
-            score: orchestrationData.turn_score,
-            is_end: orchestrationData.is_end,
-            agentType: orchestrationData.agent_type
+            is_end: orchestrationData.is_end
         });
     } catch (error) {
-        console.error('Reply Error:', error);
-        res.status(500).json({ error: 'Failed to process reply' });
+        console.error('Reply Protocol Critical Error:', error);
+        res.status(500).json({ error: 'System connection interrupted' });
     }
 };
 

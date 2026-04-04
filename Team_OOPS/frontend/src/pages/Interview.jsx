@@ -10,7 +10,7 @@ import {
 
 import { useLocation, useParams, useNavigate } from 'react-router-dom';
 
-const API_URL = 'http://localhost:5000/api';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const Interview = () => {
     const { id: urlId } = useParams();
@@ -61,25 +61,36 @@ const Interview = () => {
     // Dedicated Mic Guardian: Hard-restarts mic if it stops unexpectedly
     useEffect(() => {
         const checkMic = setInterval(() => {
-            if (isStarted && !isPaused && !isSpeaking && !loading && !isListening && recognitionRef.current) {
-                try { recognitionRef.current.start(); } catch(e){}
+            if (isStarted && !isPaused && !isSpeaking && !loading && !isListening) {
+                try { 
+                    if (!recognitionRef.current) return;
+                    recognitionRef.current.start(); 
+                } catch(e){}
             }
-        }, 1000);
+        }, 500); // More aggressive check
         return () => clearInterval(checkMic);
     }, [isStarted, isPaused, isSpeaking, loading, isListening]);
 
     // 2. STT (Speech Registration)
     useEffect(() => {
-        if ('webkitSpeechRecognition' in window && !recognitionRef.current) {
-            const recognition = new window.webkitSpeechRecognition();
+        if (('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) && !recognitionRef.current) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
             recognition.continuous = true;
             recognition.interimResults = true;
             recognition.lang = 'en-US'; 
 
             recognition.onstart = () => setIsListening(true);
+            recognition.onerror = (event) => {
+                console.warn(`[MIC_PROTOCOL_ERROR]: ${event.error}`);
+                setIsListening(false);
+                // Restart on no-speech
+                if (event.error === 'no-speech' && isStarted && !isPaused && !isSpeaking) {
+                     try { recognition.start(); } catch(e){}
+                }
+            };
             recognition.onend = () => {
                 setIsListening(false);
-                // Auto-Restart only if not speaking and session is active
                 if (isStarted && !isPaused && !isSpeaking && !loading) {
                     try { recognition.start(); } catch(e){}
                 }
@@ -101,14 +112,16 @@ const Interview = () => {
                 if (finalTranscript) {
                     const newText = (inputRef.current + ' ' + finalTranscript).trim();
                     setInputText(newText);
-                    inputRef.current = newText; // Synchronous update for the timer
+                    inputRef.current = newText; 
                     setInterimText(''); 
                     
-                    // INSTANT AUTO-TRANSMIT: Trigger after a brief natural pause
+                    // AUTO-TRANSMIT: 10s Timeout requested by USER
                     clearTimeout(silenceTimerRef.current);
                     silenceTimerRef.current = setTimeout(() => {
-                        handleSendMessage(); 
-                    }, 1500); // 1.5s is the sweet spot for professional flow
+                        if (inputRef.current.trim().length >= 1) { 
+                             handleSendMessage(); 
+                        }
+                    }, 10000); 
                 } else if (interimTranscript) {
                     setInterimText(interimTranscript);
                 }
@@ -123,13 +136,20 @@ const Interview = () => {
         setIsSpeaking(true);
         recognitionRef.current?.stop(); 
         window.speechSynthesis.cancel();
+        
         const utt = new SpeechSynthesisUtterance(text);
         utt.rate = 1.0;
         utt.pitch = 1.0;
+        
+        // Safety timeout for isSpeaking
+        const safetyTimeout = setTimeout(() => {
+            setIsSpeaking(false);
+        }, 30000); // 30s max speech
+
         utt.onend = () => {
+            clearTimeout(safetyTimeout);
             setIsSpeaking(false);
             if (isStarted && !isPaused) {
-                // Auto-start microphone after AI finishes
                 try { recognitionRef.current?.start(); } catch(e){}
             }
         };
@@ -153,6 +173,8 @@ const Interview = () => {
         }
     };
 
+    const [submitProgress, setSubmitProgress] = useState(0);
+
     // 4. CORE COMMANDS
     const startLifeCycle = async () => {
         try {
@@ -171,16 +193,30 @@ const Interview = () => {
         }
     };
 
+    // Robust Auto-submit with Progress (10s Mode)
+    useEffect(() => {
+        let interval;
+        if (inputRef.current.trim().length > 0 && !loading && !isSpeaking && !isSendingRef.current) {
+             setSubmitProgress(100);
+             interval = setInterval(() => {
+                 setSubmitProgress(prev => Math.max(0, prev - 1)); // 1% every 100ms = 10s
+             }, 100);
+        } else {
+             setSubmitProgress(0);
+        }
+        return () => clearInterval(interval);
+    }, [inputText, loading, isSpeaking]);
+
     const handleSendMessage = async (rawText = null) => {
-        // Use inputRef.current to avoid stale closure issues during voice-to-text
         const text = (rawText || inputRef.current).trim();
         if (!text || loading || isSendingRef.current) return;
         
         isSendingRef.current = true;
         clearTimeout(silenceTimerRef.current);
+        setSubmitProgress(0); // Reset
         setMessages(prev => [...prev, { role: 'user', content: text }]);
         setInputText('');
-        inputRef.current = ''; // Reset mirror
+        inputRef.current = ''; 
         setLoading(true);
 
         try {
@@ -191,9 +227,10 @@ const Interview = () => {
             });
             const data = await res.json();
             
-            if (data.question) {
-                setMessages(prev => [...prev, { role: 'assistant', content: data.question }]);
-                speakAIVoice(data.question);
+            const nextQ = data.next_question || data.question;
+            if (nextQ) {
+                setMessages(prev => [...prev, { role: 'assistant', content: nextQ }]);
+                speakAIVoice(nextQ);
             }
         } catch (e) {
             console.error("Link interrupted");
@@ -430,7 +467,15 @@ const Interview = () => {
                         </div>
 
                         {/* Input Protocol */}
-                        <div className="p-6 bg-black border-t border-white/5">
+                        <div className="p-6 bg-black border-t border-white/5 space-y-4">
+                            {submitProgress > 0 && (
+                                <div className="max-w-4xl mx-auto h-0.5 bg-white/5 rounded-full overflow-hidden">
+                                     <motion.div 
+                                         animate={{ width: `${submitProgress}%` }}
+                                         className="h-full bg-emerald-500 shadow-[0_0_10px_#10b981]"
+                                     />
+                                </div>
+                            )}
                             <div className="max-w-4xl mx-auto flex gap-4 bg-white/5 border border-white/10 rounded-2xl p-2 focus-within:border-primary/40 transition-all shadow-inner items-center">
                                 <button 
                                     onClick={toggleListening}

@@ -30,7 +30,7 @@ class OrchestratorService {
         try {
             // Official SDK call for @google/generative-ai
             const model = genAI.getGenerativeModel({ 
-                model: process.env.GEMINI_MODEL || "gemini-1.5-flash" 
+                model: process.env.GEMINI_MODEL || "gemini-2.0-flash" 
             });
             
             const result = await model.generateContent([
@@ -57,110 +57,103 @@ class OrchestratorService {
     }
 
     async generateNextQuestion(interviewData, chatHistory) {
-         let currentAgent = 'TECHNICAL_AGENT';
          const historyLength = chatHistory.length;
+         console.log(`[ORCHESTRATOR_SYNC]: History length is ${historyLength}. Resume present: ${!!interviewData?.resume_text}`);
 
-         // Phase Logic (Total Turns based on Messages)
-         if (historyLength <= 2) {
-             currentAgent = 'HR_AGENT'; // Initial Intro & Candidate Intro
-         } else if (historyLength < 8) {
-             currentAgent = 'TECHNICAL_AGENT'; // Technical Deep Dive
-         } else {
-             currentAgent = 'CODING_AGENT'; // Coding Round
-         }
+         // Force entropy/randomness to prevent deterministic repetitions across sessions
+         const entropySeed = Math.random().toString(36).substring(7);
          
-         const agentPersona = PROMPTS[currentAgent] || PROMPTS.TECHNICAL_AGENT;
-
-         let phaseInstructions = "";
-         if (historyLength === 0) {
-             phaseInstructions = `
-             PHASE: STARTING_PROTOCOL
-             1. Introduce yourself as the Lead Interviewer from the firm's Executive Search committee.
-             2. Acknowledge the role they are applying for.
-             3. Ask the candidate to introduce themselves and walk through their professional background.
-             `;
-         } else if (historyLength <= 2) {
-             phaseInstructions = `
-             PHASE: CANDIDATE_DEEP_DIVE
-             1. Briefly acknowledge their introduction.
-             2. Directly pivot to their Resume Context. Pick a specific achievement or technology mentioned and ask a behavioral or background question about it.
-             `;
-         } else {
-             phaseInstructions = `
-             PHASE: ADAPTIVE_ASSESSMENT
-             1. Dig deep into the provided Resume Context and Technical skills.
-             2. Transition into technical architecture, challenges, or coding as appropriate for the turn count.
-             `;
-         }
+         const forbiddenText = chatHistory
+            .filter(msg => msg.role === 'assistant' || msg.role === 'user') // Broad filter
+            .map(msg => `- "${msg.content.substring(0, 50)}..."`)
+            .join('\n');
 
          const systemPrompt = `
-         ${agentPersona}
-         Candidate: ${interviewData?.candidate_name || 'Anonymous User'}
-         Target Role: ${interviewData?.job_description || 'General Technical Lead'}
-         Resume Context: ${interviewData?.resume_text ? interviewData.resume_text.substring(0, 2000) : 'N/A'}
+         You are an Elite Senior Technical Interviewer and Engineering Manager conducting a structured, multi-stage assessment.
+         Candidate: ${interviewData?.candidate_name || 'Protocol_Subject'}
+         Target Role: ${interviewData?.job_description || 'Elite Engineer'}
+         Resume Context: ${interviewData?.resume_text?.substring(0, 3000) || 'N/A'}
+         Entropy Seed: ${entropySeed}
          
-         CURRENT_PROTOCOL:
-         ${phaseInstructions}
+         CRITICAL WORKFLOW (STRICT EXECUTION):
+         
+         PHASE 1: BEHAVIORAL & EXPERIENCE (Turns 0-8)
+         - Objective: Sequential behavioral exploration based on SDE-1 competencies (Conflict resolution, Ownership, Ambiguity).
+         - TURN 0: Start by introducing yourself and ask the FIRST behavioral question.
+         - FOLLOW-UP LOGIC: For every behavioral theme, you MUST ask exactly two deep follow-up questions about the "How" and "Why" before moving to a new topic.
+         
+         PHASE 2: TRANSITION TO TECHNICAL (Turn 10)
+         - Objective: Explicitly state that you are now moving to the technical round.
+         
+         PHASE 3: RESUME-BASED CODING & TECHNICAL (Turn 12+)
+         - Objective: Generate coding/LLD problems STRICTLY based on the candidate's projects and tech stack (e.g., ${interviewData?.job_description}).
+         - LLD FOCUS: If a project is mentioned, ask about solving a coding or Low-Level Design problem related to its logic.
+         - COMPLEXITY SCALING: If the candidate is efficient, increase constraints or complexity for the next iteration.
+         
+         CORE BEHAVIORAL RULES:
+         1. ONE QUESTION AT A TIME: NEVER ask multiple questions in one turn.
+         2. PROBE SHALLOW ANSWERS: If a response is brief/vague, prompt for detail before moving on.
+         3. ZERO REPETITION: Hard-ban these previously covered themes:
+            ${forbiddenText}
+         4. FEEDBACK GAP: Do NOT provide evaluation/feedback until the entire session is concluded.
 
-         OUTPUT RULES:
-         1. Return EXACTLY this JSON structure.
-         2. DO NOT include any text before or after the JSON.
-         3. "next_question" must be a natural, conversational response that moves the interview forward.
-
-         JSON SCHEMA:
+         OUTPUT: Return ONLY a raw JSON object.
          {
-            "answer_analysis": "A high-fidelity evaluation of the last response",
+            "answer_analysis": "Internal evaluation of last reply (unseen by user)",
             "turn_score": 1-10,
-            "next_question": "Your sharp follow-up or next instruction",
-            "is_end": boolean,
-            "agent_type": "${currentAgent}"
+            "next_question": "Your unique, phase-appropriate question",
+            "is_end": false,
+            "agent_type": "ELITE_ORCHESTRATOR"
          }
          `;
 
          const prompt = `
-         Transcript Stream:
-         ${chatHistory.map(msg => {
-             const role = (msg.role === 'user' || msg.role === 'candidate') ? 'CANDIDATE' : 'INTERVIEWER';
-             return `${role}: ${msg.content}`;
-         }).join('\n')}
+         SESSION_STREAM:
+         ${chatHistory.map(msg => `${msg.role.toUpperCase()}: ${msg.content}`).join('\n')}
 
-         Protocol: Analyze the last CANDIDATE response. If it's a short intro, pivot to a technical question from their Resume. If it's a technical answer, ask a follow-up or a new question.
+         EXECUTION: Generate the Turn ${historyLength} question. Use the Resume Context to make it specific. Use the Entropy Seed ${entropySeed} to ensure unique phrasing.
          `;
 
-         let responseText = "";
          try {
-             responseText = await this.callAI(prompt, systemPrompt);
+             const modelName = process.env.GEMINI_MODEL || "gemini-2.0-flash";
+             const model = genAI.getGenerativeModel({ 
+                model: modelName,
+                generationConfig: { temperature: 0.8, topP: 0.95 }
+             });
              
-             // Bulletproof JSON Extraction
-             let cleanedJSON = responseText;
-             const jsonStart = responseText.indexOf('{');
-             const jsonEnd = responseText.lastIndexOf('}');
+             const result = await model.generateContent([
+                 { text: systemPrompt },
+                 { text: prompt }
+             ]);
              
-             if (jsonStart !== -1 && jsonEnd !== -1) {
-                 cleanedJSON = responseText.substring(jsonStart, jsonEnd + 1);
-             }
-
-             // Handle markdown blocks
-             cleanedJSON = cleanedJSON.replace(/```json/g, '').replace(/```/g, '').trim();
+             const response = await result.response;
+             const responseText = response.text();
+             console.log(`[AI_RAW_TRACE]: Turn ${historyLength} | Length: ${responseText.length}`);
              
+             // Hyper-Robust JSON Extraction
+             const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+             if (!jsonMatch) throw new Error("NEURAL_FORMAT_MISMATCH: No JSON block detected.");
+             
+             const cleanedJSON = jsonMatch[0].replace(/\`\`\`json/g, '').replace(/\`\`\`/g, '').trim();
              const parsed = JSON.parse(cleanedJSON);
-             
-             // Sanity check for the output
-             if (!parsed.next_question) throw new Error("Missing question in AI response");
              
              return {
                 ...parsed,
-                agent_type: parsed.agent_type || currentAgent,
-                turn_score: parsed.turn_score || 7
+                is_end: historyLength > 16 || parsed.is_end,
+                agent_type: parsed.agent_type || (historyLength > 8 ? "CODING_AGENT" : "TECHNICAL_AGENT")
              };
          } catch (e) {
-             console.error("JSON Parsing Error in Orchestrator:", e.message, "Raw:", responseText);
-             // Better fallback that isn't the same every time
+             console.error(`Neural Link Interrupted (Turn ${historyLength}):`, e.message);
+             // Recovery Protocol: Pivot to a high-entropy fallback based on turn count to avoid repetition
+             let recoveryQuestion = "I see. Moving forward, could you deep-dive into the architectural complexity of your most recent engineering project and why you chose that particular technical approach?";
+             if (historyLength === 0) recoveryQuestion = "Welcome to the elite assessment program. To begin, could you provide a comprehensive introduction to your professional journey and key technical milestones?";
+             if (historyLength === 2) recoveryQuestion = "Interesting. Now, specifically regarding our firm and the role, why did you decide to target this position and what unique value do you bring to our culture?";
+             if (historyLength > 10) recoveryQuestion = "Transitioning to system design: If you were tasked to scale your most successful project to 10x its current load, what would be the first bottleneck you'd address and why?";
+
              return {
-                answer_analysis: "Standard protocol engagement.",
-                next_question: `I see. Moving on, based on the ${interviewData?.job_description || 'role'} requirements, could you explain a challenging project you've worked on recently?`,
+                answer_analysis: "Adaptive recovery mode active.",
+                next_question: recoveryQuestion,
                 is_end: false,
-                agent_type: "TECHNICAL_AGENT",
                 turn_score: 5
              };
          }
@@ -171,14 +164,17 @@ class OrchestratorService {
          Analyze the full transcript and determine if the candidate is "Selected" or "Not Selected".
          
          Provide EXACTLY this JSON structure:
-         {
+          {
             "status": "Selected" | "Not Selected",
             "technical_score": 0-100,
             "communication_score": 0-100,
+            "problem_solving_score": 0-100,
+            "culture_fit_score": 0-100,
             "overall_score": 0-100,
-            "feedback": "Deep-dive qualitative executive summary of the performance",
-            "strengths": ["Top 3 technical or soft skill highlights"],
-            "improvements": ["Top 3 critical areas for professional development"]
+            "feedback": "A comprehensive 4-5 sentence summary of their overall performance.",
+            "strengths": ["Detailed point about a specific technical or soft skill they excelled in"],
+            "improvements": ["Detailed point about a specific area for growth with a brief suggestion on how to improve"],
+            "development_roadmap": ["Actionable step 1 for professional growth", "Actionable step 2 for professional growth"]
          }`;
  
          const prompt = `
@@ -201,10 +197,13 @@ class OrchestratorService {
                 status: "Analysis Offline",
                 technical_score: 0, 
                 communication_score: 0,
+                problem_solving_score: 0,
+                culture_fit_score: 0,
                 overall_score: 0, 
                 feedback: "Neural evaluation was interrupted. Please review logs for raw metrics.", 
-                strengths: ["Data Integrity maintained"], 
-                improvements: ["System recalibration required"] 
+                strengths: ["Internal diagnostics clear"], 
+                improvements: ["System recalibration required"],
+                development_roadmap: ["Manually review interview transcript", "Relaunch assessment protocol"]
              };
          }
     }
