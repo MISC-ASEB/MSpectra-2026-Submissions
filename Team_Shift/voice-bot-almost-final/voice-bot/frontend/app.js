@@ -33,7 +33,7 @@ btn.addEventListener("click", async () => {
         aiResponseEl.textContent = data.response || "No response.";
 
  const lang = data.analysis?.language?.toLowerCase() || "english";
-const ttsRes = await fetch("http://localhost:3000/speak", {
+const ttsRes = await fetch("https://zestful-recreation-production-8b8a.up.railway.app/speak", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ text: data.response, language: lang }),
