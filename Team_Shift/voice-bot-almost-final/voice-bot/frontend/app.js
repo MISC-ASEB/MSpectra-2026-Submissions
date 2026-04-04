@@ -40,18 +40,31 @@ btn.addEventListener("click", async () => {
 
         const lang = data.analysis?.language?.toLowerCase() || "english";
 
-        const ttsRes = await fetch("https://zestful-recreation-production-8b8a.up.railway.app/speak", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: data.response, language: lang }),
-        });
+        try {
+  const ttsRes = await fetch("https://zestful-recreation-production-8b8a.up.railway.app/speak", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text: data.response, language: lang }),
+  });
 
-        if (!ttsRes.ok) throw new Error("TTS request failed");
+  if (!ttsRes.ok) throw new Error("ElevenLabs failed");
 
-        const ttsBlob = await ttsRes.blob(); // ✅ renamed
-        const audioUrl = URL.createObjectURL(ttsBlob);
-        const audio = new Audio(audioUrl);
-        audio.play();
+  const ttsBlob = await ttsRes.blob();
+  const audioUrl = URL.createObjectURL(ttsBlob);
+  const audio = new Audio(audioUrl);
+  audio.play();
+
+} catch (ttsErr) {
+  console.warn("⚠️ ElevenLabs failed, using browser TTS");
+  const utterance = new SpeechSynthesisUtterance(data.response);
+  const langMap = {
+    "hindi": "hi-IN", "tamil": "ta-IN", "telugu": "te-IN",
+    "french": "fr-FR", "spanish": "es-ES", "arabic": "ar-SA", "english": "en-US",
+  };
+  utterance.lang = langMap[lang] || "en-US";
+  utterance.rate = 0.9;
+  speechSynthesis.speak(utterance);
+}
 
         status.textContent = "✅ Done! Press button to speak again.";
       } catch (err) {
