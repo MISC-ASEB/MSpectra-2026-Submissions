@@ -30,25 +30,28 @@ const PROMPTS = {
 class OrchestratorService {
     async callAI(prompt, systemPrompt = "") {
         try {
-            // Correct SDK call for this version of @google/genai
-            const response = await client.models.generateContent({
-                model: process.env.GEMINI_MODEL || "gemini-2.0-flash", // Support 2.0 if available
-                contents: [{ role: 'user', parts: [{ text: systemPrompt + "\n\n" + prompt }] }],
-                config: {
-                    temperature: 0.7,
-                    topP: 0.95,
-                    maxOutputTokens: 2048,
-                }
+            // Correct SDK call for @google/genai
+            const model = client.getGenerativeModel({ 
+                model: process.env.GEMINI_MODEL || "gemini-1.5-flash" 
             });
             
-            return response.text; // In this SDK response.text is directly accessible
+            const result = await model.generateContent([
+                { text: systemPrompt },
+                { text: prompt }
+            ]);
+            
+            const response = await result.response;
+            return response.text();
         } catch (error) {
             console.error("Gemini Critical Error:", error.message);
+            // Handle quota/429 correctly
             if (error.message.includes('quota') || error.message.includes('429')) {
                 return JSON.stringify({
-                    answer_analysis: "Quota threshold reached. System is recalibrating.",
+                    answer_analysis: "Quota threshold reached. System is recalibrated with new keys.",
                     next_question: "I apologize, my neural processing units are currently at capacity. Could you please share more about your architectural philosophy while I reset?",
-                    is_end: false
+                    is_end: false,
+                    agent_type: "TECHNICAL_AGENT",
+                    turn_score: 5
                 });
             }
             throw error;
