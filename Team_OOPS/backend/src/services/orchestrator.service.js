@@ -121,24 +121,48 @@ class OrchestratorService {
 
          const prompt = `
          Transcript Stream:
-         ${chatHistory.map(msg => (msg.role === 'candidate' ? 'CANDIDATE' : 'INTERVIEWER') + ': ' + msg.content).join('\n')}
+         ${chatHistory.map(msg => {
+             const role = (msg.role === 'user' || msg.role === 'candidate') ? 'CANDIDATE' : 'INTERVIEWER';
+             return `${role}: ${msg.content}`;
+         }).join('\n')}
 
-         Protocol: Process the latest candidate input and continue the session in the current phase.
+         Protocol: Analyze the last CANDIDATE response. If it's a short intro, pivot to a technical question from their Resume. If it's a technical answer, ask a follow-up or a new question.
          `;
 
          try {
              let responseText = await this.callAI(prompt, systemPrompt);
-             const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-             const cleanedJSON = jsonMatch ? jsonMatch[0] : responseText;
-             return JSON.parse(cleanedJSON.replace(/\`\`\`json/g, '').replace(/\`\`\`/g, '').trim());
+             
+             // Bulletproof JSON Extraction
+             let cleanedJSON = responseText;
+             const jsonStart = responseText.indexOf('{');
+             const jsonEnd = responseText.lastIndexOf('}');
+             
+             if (jsonStart !== -1 && jsonEnd !== -1) {
+                 cleanedJSON = responseText.substring(jsonStart, jsonEnd + 1);
+             }
+
+             // Handle markdown blocks
+             cleanedJSON = cleanedJSON.replace(/```json/g, '').replace(/```/g, '').trim();
+             
+             const parsed = JSON.parse(cleanedJSON);
+             
+             // Sanity check for the output
+             if (!parsed.next_question) throw new Error("Missing question in AI response");
+             
+             return {
+                ...parsed,
+                agent_type: parsed.agent_type || currentAgent,
+                turn_score: parsed.turn_score || 7
+             };
          } catch (e) {
-             console.error("JSON Parsing Error in Orchestrator:", e.message);
+             console.error("JSON Parsing Error in Orchestrator:", e.message, "Raw:", responseText);
+             // Better fallback that isn't the same every time
              return {
                 answer_analysis: "Standard protocol engagement.",
-                next_question: "That's a sound approach. Let's pivot slightly—how do you typically handle debugging complex race conditions in a distributed system?",
+                next_question: `I see. Moving on, based on the ${interviewData?.job_description || 'role'} requirements, could you explain a challenging project you've worked on recently?`,
                 is_end: false,
                 agent_type: "TECHNICAL_AGENT",
-                turn_score: 7
+                turn_score: 5
              };
          }
     }
