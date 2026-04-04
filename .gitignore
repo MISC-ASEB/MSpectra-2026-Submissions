@@ -1,0 +1,46 @@
+# ========================
+# RCA Master Ignore File
+# ========================
+
+<<<<<<< HEAD
+# 1. Secret Keys
+=======
+# 1. Secret Keys 
+>>>>>>> e54c013 (final ver)
+.env
+.env.local
+*.env*
+
+# 2. Python / Edge Pipeline
+<<<<<<< HEAD
+# This catches venv/runs/datasets regardless of which folder they are in
+**/venv/
+**/__pycache__/
+**/datasets/
+**/runs/
+
+# Ignore all model files
+*.pt
+*.onnx
+!best.pt
+=======
+rca-edge-cv/venv/
+rca-edge-cv/__pycache__/
+*.pt
+*.onnx
+>>>>>>> e54c013 (final ver)
+
+# 3. Next.js / Dashboard
+rca-dashboard/node_modules/
+rca-dashboard/.next/
+<<<<<<< HEAD
+=======
+
+
+venv/
+__pycache__/
+datasets/
+runs/
+*.pt
+!best.pt
+>>>>>>> e54c013 (final ver)
