@@ -76,79 +76,49 @@ app.post("/process-audio", upload.single("audio"), async (req, res) => {
 
 app.post("/speak", async (req, res) => {
   const { text, language } = req.body;
-  
+
+  if (!text) return res.status(400).json({ error: "No text provided" });
+
   const voiceMap = {
-    "hindi": "pNInz6obpgDQGcFmaJgB",
-    "tamil": "pNInz6obpgDQGcFmaJgB",
-    "telugu": "pNInz6obpgDQGcFmaJgB",
-    "french": "VR6AewLTigWG4xSOukaG",
+    "hindi":   "21m00Tcm4TlvDq8ikWAM",
+    "tamil":   "21m00Tcm4TlvDq8ikWAM",
+    "telugu":  "21m00Tcm4TlvDq8ikWAM",
+    "french":  "VR6AewLTigWG4xSOukaG",
     "spanish": "GBv7mTt0atIp3Br8iCZE",
-    "arabic": "pNInz6obpgDQGcFmaJgB",
+    "arabic":  "21m00Tcm4TlvDq8ikWAM",
     "english": "21m00Tcm4TlvDq8ikWAM",
   };
 
   const voiceId = voiceMap[language?.toLowerCase()] || voiceMap["english"];
 
-  const response = await axios.post(
-    `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`,
-    {
-      text,
-      model_id: "eleven_turbo_v2",
-      voice_settings: {
-        stability: 0.5,
-        similarity_boost: 0.75,
-      },
-    },
-    {
-      headers: {
-        "xi-api-key": process.env.ELEVENLABS_API_KEY,
-        "Content-Type": "application/json",
-      },
-      responseType: "arraybuffer",
-    }
-  );
-
-  res.set("Content-Type", "audio/mpeg");
-  res.send(response.data);
-});
-
-const PORT = process.env.PORT || 3000;
-
-
-app.listen(PORT, "0.0.0.0", () => {  // ✅ add "0.0.0.0" 
-  console.log(`Server running on port ${PORT}`);
-});
-app.post("/process-audio", upload.single("audio"), async (req, res) => {
-  if (!req.file) return res.status(400).json({ error: "No audio file received" });
-  
-  const filePath = req.file.path;
   try {
-    console.log("▶️ Step 1: transcribing...");
-    const transcript = await transcribeAudio(filePath);
-    console.log("✅ Transcript:", transcript);
+    const response = await axios.post(
+      `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`,
+      {
+        text,
+        model_id: "eleven_turbo_v2",
+        voice_settings: {
+          stability: 0.5,
+          similarity_boost: 0.75,
+        },
+      },
+      {
+        headers: {
+          "xi-api-key": process.env.ELEVENLABS_API_KEY,
+          "Content-Type": "application/json",
+        },
+        responseType: "arraybuffer",
+      }
+    );
 
-    console.log("▶️ Step 2: analyzing...");
-    const analysis = await analyzeComplaint(transcript);
-    console.log("✅ Analysis:", analysis);
-
-    console.log("▶️ Step 3: generating response...");
-    const response = await generateResponse(transcript, analysis);
-    console.log("✅ Response:", response);
-
-    await supabase.from("support_interactions").insert([{
-      transcript,
-      intent: analysis.intent,
-      sentiment: analysis.sentiment,
-      problem_type: analysis.problem_type,
-      language: analysis.language,
-    }]);
-
-    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
-    res.json({ transcript, response, analysis });
+    res.set("Content-Type", "audio/mpeg");
+    res.send(response.data);
 
   } catch (err) {
-    console.error("❌ Failed:", err.response?.data || err.message);
-    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
-    res.status(500).json({ error: err.message });
+    const errMsg = err.response?.data
+      ? Buffer.from(err.response.data).toString("utf8")
+      : err.message;
+    console.error("❌ ElevenLabs error:", errMsg);
+    res.status(500).json({ error: errMsg });
   }
 });
