@@ -1,0 +1,23 @@
+
+> frontend@0.0.0 dev
+> vite
+
+
+  VITE v8.0.3  ready in 180 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+  ➜  press h + enter to show help
+11:11:13 AM [vite] (client) [console.warn] [MIC_PROTOCOL_ERROR]: network
+11:11:14 AM [vite] (client) [console.warn] [MIC_PROTOCOL_ERROR]: network
+11:11:15 AM [vite] (client) [console.warn] [MIC_PROTOCOL_ERROR]: network
+11:11:16 AM [vite] (client) [console.warn] [MIC_PROTOCOL_ERROR]: network
+11:11:17 AM [vite] (client) [console.warn] [MIC_PROTOCOL_ERROR]: network
+11:11:18 AM [vite] (client) [console.warn] [MIC_PROTOCOL_ERROR]: network
+11:11:18 AM [vite] (client) [console.warn] [MIC_PROTOCOL_ERROR]: network
+11:11:19 AM [vite] (client) [console.warn] [MIC_PROTOCOL_ERROR]: network
+11:11:20 AM [vite] (client) [console.warn] [MIC_PROTOCOL_ERROR]: network
+11:11:21 AM [vite] (client) [console.warn] [MIC_PROTOCOL_ERROR]: network
+11:11:22 AM [vite] (client) [console.warn] [MIC_PROTOCOL_ERROR]: network
+11:11:23 AM [vite] (client) [console.warn] [MIC_PROTOCOL_ERROR]: network
+11:20:24 AM [vite] (client) hmr update /src/pages/Results.jsx, /src/index.css
