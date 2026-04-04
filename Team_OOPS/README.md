@@ -1,35 +1,30 @@
-# Intervyo AI v2.0 - How to Run
+# Team OOPS - MSpectra Hackathon 2026 Submission
 
-Because this is a decoupled frontend and backend, you need to run them on separate terminal processes. Additionally, if you have old processes stuck running on your ports (5000 and 5173), you need to kill them first.
+## 📌 Team Details
+- **Team Name**: Team OOPS
+- **Member 1**: B. Chakradhar (Team Lead)
+- **Member 2**: Kuber Ram K
+- **Member 3**: Gokul J
+- **Member 4**: Ganesh
 
-Follow these instructions to safely kill the old processes and start everything fresh.
+## 🎯 Assigned Problem Statement / Company
+- **Project**: INTERVYO AI — High-Fidelity Autonomous AI Interviewer
+- **Objective**: To automate technical, HR, and coding assessments using multi-agent orchestration via Google Gemini 2.0.
 
-## 1. Setup Backend
-Open a terminal, navigate to the `backend` folder, kill any old processes on port `5000`, and start the server:
+## 🛠️ Tech Stack Used
+- **Frontend**: React 19, Tailwind CSS, Framer Motion, Lucide React, Monaco Editor
+- **Backend**: Node.js, Express.js
+- **Brain Engine**: Google Gemini 2.0 API (Model: `gemini-2.0-flash`)
+- **Persistence Layer**: Supabase (PostgreSQL)
+- **Audio Sync**: Web Speech API (Automatic Transmit Engine)
 
-```bash
-cd backend
-lsof -ti:5000 | xargs kill -9 || true
-node index.js
-```
-*Note: Make sure your `backend/.env` file is populated with your `GEMINI_API_KEY` and `SUPABASE_URL`, otherwise the server will throw an API Key warning!*
+## 🔗 Live Deployment & Deliverables (Day 2 Updates)
+- **Live Deployment Link**: https://team-oops-intervyo-ai.vercel.app/
+- **Video Demo Link**: [Demo Link Placeholder]
+- **Presentation (PPT)**: [PPT Link Placeholder]
 
-## 2. Setup Frontend
-Open a **new** terminal tab, navigate to the `frontend` folder, install the new dependencies, kill any old processes on port `5173`, and start Vite:
-
-```bash
-cd frontend
-lsof -ti:5173 | xargs kill -9 || true
-npm install
-npm run dev
-```
-
----
-
-## Alternative: One-Click Start Script
-If you want to boot everything up in one go using a script, you can run the `start-all.sh` script I created in the root directory.
-
-Open your master terminal in the `HAVELOC` folder and run:
-```bash
-./start-all.sh
-```
+## 🚀 Key Innovation Highlights
+1. **Hands-Free Protocol**: Real-time voice interaction with automatic 1.5s gap transmission—zero manual input required.
+2. **Context-Aware Micro-Personas**: Adaptive agent shifting between Lead Talent Acquisition, Distinguished Engineer, and Senior Algorithmic Lead.
+3. **Immersive UI**: Glassmorphic "Cyber-Emerald" aesthetic with real-time neural telemetry simulation.
+4. **Autonomous Evaluation**: Immediate scorecard generation with hiring risk analysis and skill-gap plotting.
