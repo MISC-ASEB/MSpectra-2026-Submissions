@@ -75,38 +75,22 @@ app.post("/process-audio", upload.single("audio"), async (req, res) => {
 });
 
 app.post("/speak", async (req, res) => {
-  console.log("🔑 ElevenLabs key exists:", !!process.env.ELEVENLABS_API_KEY);
-  console.log("📝 Text received:", req.body?.text?.slice(0, 50));
-  const { text, language } = req.body;
+  const { text } = req.body;
 
   if (!text) return res.status(400).json({ error: "No text provided" });
 
-  const voiceMap = {
-    "hindi":   "21m00Tcm4TlvDq8ikWAM",
-    "tamil":   "21m00Tcm4TlvDq8ikWAM",
-    "telugu":  "21m00Tcm4TlvDq8ikWAM",
-    "french":  "VR6AewLTigWG4xSOukaG",
-    "spanish": "GBv7mTt0atIp3Br8iCZE",
-    "arabic":  "21m00Tcm4TlvDq8ikWAM",
-    "english": "21m00Tcm4TlvDq8ikWAM",
-  };
-
-  const voiceId = voiceMap[language?.toLowerCase()] || voiceMap["english"];
-
   try {
     const response = await axios.post(
-      `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`,
+      "https://api.groq.com/openai/v1/audio/speech",
       {
-        text,
-        model_id: "eleven_turbo_v2",
-        voice_settings: {
-          stability: 0.5,
-          similarity_boost: 0.75,
-        },
+        model: "playai-tts",
+        input: text,
+        voice: "Celeste-PlayAI",
+        response_format: "mp3",
       },
       {
         headers: {
-          "xi-api-key": process.env.ELEVENLABS_API_KEY,
+          Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
           "Content-Type": "application/json",
         },
         responseType: "arraybuffer",
@@ -120,7 +104,7 @@ app.post("/speak", async (req, res) => {
     const errMsg = err.response?.data
       ? Buffer.from(err.response.data).toString("utf8")
       : err.message;
-    console.error("❌ ElevenLabs error:", errMsg);
+    console.error("❌ Groq TTS error:", errMsg);
     res.status(500).json({ error: errMsg });
   }
 });
