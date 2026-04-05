@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haveloc AI | Intelligent Recruitment Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --ai-glow: #8b5cf6;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --error: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- Transitions & Utility --- */
+        .view { display: none; opacity: 0; transition: opacity 0.3s ease; }
+        .view.active { display: block; opacity: 1; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+        .card { 
+            background: var(--bg-card); border: 1px solid var(--border); 
+            border-radius: 12px; padding: 2.5rem; box-shadow: var(--shadow); position: relative; 
+        }
+
+        /* --- Toast Notification System --- */
+        #toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; }
+        .toast {
+            min-width: 280px; padding: 1rem 1.5rem; margin-bottom: 10px; border-radius: 8px;
+            color: white; font-weight: 500; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.2);
+            display: flex; align-items: center; justify-content: space-between;
+            animation: slideIn 0.3s ease-out;
+        }
+        .toast.success { background-color: var(--success); }
+        .toast.error { background-color: var(--error); }
+        .toast.info { background-color: var(--primary); }
+        .toast.warning { background-color: var(--warning); color: black; }
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+        /* --- AI Loading Overlay --- */
+        #ai-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.9); z-index: 2000; flex-direction: column;
+            align-items: center; justify-content: center; text-align: center;
+        }
+        .ai-spinner {
+            width: 60px; height: 60px; border: 4px solid var(--border); border-top-color: var(--ai-glow); 
+            border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* --- Navigation --- */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 4rem; background: white; border-bottom: 1px solid var(--border);
+        }
+        .logo { font-size: 1.5rem; font-weight: 700; color: var(--primary); letter-spacing: -1px; }
+        
+        .profile-dropdown { position: relative; padding-bottom: 15px; }
+        .profile-trigger {
+            background: #f1f5f9; border: 1px solid var(--border); padding: 6px 16px; 
+            border-radius: 30px; cursor: pointer; font-weight: 600; display: flex; 
+            align-items: center; gap: 10px; transition: 0.2s;
+        }
+        .profile-trigger:hover { background: #e2e8f0; }
+
+        .dropdown-content {
+            display: none; position: absolute; right: 0; top: 100%; background: white; 
+            min-width: 220px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-radius: 10px; 
+            z-index: 1001; border: 1px solid var(--border); overflow: hidden; margin-top: 5px;
+        }
+        .dropdown-content a {
+            color: var(--text-main); padding: 12px 20px; text-decoration: none; 
+            display: block; font-size: 0.95rem; transition: 0.2s;
+        }
+        .dropdown-content a:hover { background-color: #f8fafc; color: var(--primary); }
+        .dropdown-content.show { display: block; }
+
+        /* --- Forms & Auth --- */
+        .auth-wrapper { max-width: 480px; margin: 4rem auto; }
+        .auth-header { text-align: center; margin-bottom: 2rem; }
+        .auth-tabs { display: flex; background: #f1f5f9; padding: 4px; border-radius: 10px; margin-bottom: 1.5rem; }
+        .auth-tab { flex: 1; padding: 0.7rem; border: none; background: none; cursor: pointer; font-weight: 600; color: var(--text-muted); border-radius: 8px; transition: 0.2s; }
+        .auth-tab.active { background: white; color: var(--primary); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-muted); }
+        input, textarea, select { width: 100%; padding: 0.8rem; margin-bottom: 1.2rem; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; transition: 0.2s; }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+        .captcha-box {
+            background: #f1f5f9; padding: 10px; border-radius: 8px; display: flex;
+            align-items: center; justify-content: center; font-weight: 700;
+            letter-spacing: 4px; user-select: none; margin-bottom: 1rem; border: 1px dashed var(--text-muted);
+        }
+
+        .btn { padding: 0.9rem; border-radius: 8px; font-weight: 600; cursor: pointer; border: none; transition: 0.2s; font-size: 1rem; }
+        .btn-primary { background: var(--primary); color: white; width: 100%; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-outline { background: white; border: 1px solid var(--border); color: var(--text-main); width: 100%; }
+        .btn-outline:hover { background: #f1f5f9; }
+        .btn-ai { background: linear-gradient(135deg, var(--primary), var(--ai-glow)); color: white; width: 100%; }
+        .btn-mic { background: #ef4444; color: white; border-radius: 30px; padding: 0.5rem 1.5rem; display: flex; align-items: center; gap: 8px; }
+
+        /* --- Dashboard Views --- */
+        .job-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+        .job-card { background: white; border: 1px solid var(--border); padding: 1.5rem; border-radius: 12px; transition: 0.3s; position: relative; }
+        .job-card:hover { transform: translateY(-5px); box-shadow: 0 12px 20px rgba(0,0,0,0.05); }
+        .job-card.ai-matched::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--ai-glow)); border-radius: 12px 12px 0 0; opacity: 0; transition: 0.3s;
+        }
+        .job-card.ai-matched:hover::before { opacity: 1; }
+
+        .profile-header { display: flex; align-items: center; gap: 2rem; margin-bottom: 2rem; }
+        .avatar-large { 
+            width: 90px; height: 90px; background: var(--primary); border-radius: 50%; 
+            color: white; display: flex; align-items: center; justify-content: center; 
+            font-size: 2.5rem; font-weight: 700; background-size: cover; background-position: center; border: 3px solid var(--border);
+        }
+        
+        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; margin-top: 5px; }
+        .status-success { background: #dcfce7; color: #166534; }
+        .status-pending { background: #fef9c3; color: #854d0e; }
+        .status-info { background: #dbeafe; color: #1e40af; }
+        .status-error { background: #fee2e2; color: #991b1b; }
+        .status-ai { background: #f3e8ff; color: #6b21a8; border: 1px solid #e9d5ff; }
+
+        .grade-very-good { color: #059669; font-weight: 700; }
+        .grade-good { color: #2563eb; font-weight: 700; }
+        .grade-average { color: #d97706; font-weight: 700; }
+        .grade-poor { color: #dc2626; font-weight: 700; }
+
+        .analytics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .metric-card { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .metric-value { font-size: 2.5rem; font-weight: 700; color: var(--primary); line-height: 1; margin-bottom: 5px; }
+        .metric-title { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; }
+
+        .company-job-section { margin-top: 3rem; padding-top: 2rem; border-top: 2px dashed var(--border); }
+        .company-job-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; background: #f8fafc; padding: 15px; border-radius: 8px; border-left: 4px solid var(--primary); }
+
+        .search-bar { display: flex; gap: 10px; margin-bottom: 1rem; }
+        .search-bar input, .search-bar select { margin-bottom: 0; }
+        .search-bar button { width: auto; padding: 0.8rem 2rem; }
+
+        .dynamic-section { display: none; background: #f8fafc; padding: 1.5rem; border-radius: 8px; margin-bottom: 1.2rem; border: 1px solid var(--border); }
+        .dynamic-section.show { display: block; }
+        
+        /* Webcam Styling */
+        #webcam-container {
+            width: 150px; height: 110px; border-radius: 8px; overflow: hidden; border: 2px solid var(--border);
+            position: absolute; top: 20px; right: 20px; background: #000; box-shadow: var(--shadow);
+        }
+        #webcam-feed { width: 100%; height: 100%; object-fit: cover; }
+    </style>
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <div id="ai-overlay">
+        <div class="ai-spinner"></div>
+        <h2 style="color: var(--text-main); margin-bottom: 10px;">Haveloc AI is Analyzing...</h2>
+        <p style="color: var(--text-muted);" id="ai-overlay-text">Processing algorithms.</p>
+    </div>
+
+    <div id="view-login" class="view active">
+        <div class="auth-wrapper">
+            <div class="auth-header">
+                <div class="logo" style="font-size: 2.5rem; margin-bottom: 0.5rem;">HAVELOC AI RECRUITMENT</div>
+                <p style="color: var(--text-muted)">Welcome back. Please sign in.</p>
+            </div>
+            <div class="card">
+                <label>Email Address</label>
+                <input type="email" id="login-email" placeholder="name@domain.com">
+                <label>Password</label>
+                <input type="password" id="login-pass" placeholder="••••••••">
+                <button class="btn btn-primary" onclick="handleLogin()">Sign In</button>
+                <div style="text-align: center; margin-top: 1.5rem;">
+                    <span style="color: var(--text-muted); font-size: 0.9rem;">Don't have an account?</span>
+                    <a href="#" onclick="showView('view-signup')" style="color: var(--primary); font-weight: 600; text-decoration: none; margin-left: 5px;">Create Account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-signup" class="view">
+        <div class="auth-wrapper" style="max-width: 600px;">
+            <div class="auth-header">
+                <div class="logo">HAVELOC AI</div>
+                <h2>Create Your Account</h2>
+            </div>
+            <div class="card">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" id="tab-reg-candidate" onclick="setRegRole('candidate')">Candidate</button>
+                    <button class="auth-tab" id="tab-reg-company" onclick="setRegRole('company')">Company</button>
+                </div>
+
+                <div id="reg-candidate-fields">
+                    <div class="form-grid">
+                        <div><label>First Name</label><input type="text" id="reg-fname" placeholder="e.g., Aadesh"></div>
+                        <div><label>Last Name</label><input type="text" id="reg-lname" placeholder="Doe"></div>
+                    </div>
+                    <label>Email Address</label>
+                    <input type="email" id="reg-email" placeholder="aadesh@example.com">
+                    <div class="form-grid">
+                        <div><label>Phone Number</label><input type="tel" id="reg-phone" placeholder="+1 234 567 8900"></div>
+                        <div><label>Date of Birth</label><input type="date" id="reg-dob"></div>
+                    </div>
+                </div>
+
+                <div id="reg-company-fields" style="display: none;">
+                    <label>Company Name</label>
+                    <input type="text" id="reg-company-name" placeholder="Tech Innovations Inc.">
+                    <div class="form-grid">
+                        <div><label>Company Email</label><input type="email" id="reg-company-email" placeholder="hr@company.com"></div>
+                        <div><label>Your Employee ID</label><input type="text" id="reg-emp-id" placeholder="EMP-001"></div>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div><label>Password</label><input type="password" id="reg-pass" placeholder="••••••••"></div>
+                    <div><label>Confirm Password</label><input type="password" id="reg-pass-confirm" placeholder="••••••••"></div>
+                </div>
+                
+                <label>Verification Captcha</label>
+                <div class="captcha-box" id="captcha-display">H 7 X R 2</div>
+                <input type="text" id="reg-captcha" placeholder="Enter characters above">
+                
+                <button class="btn btn-primary" onclick="handleSignup()">Create Account</button>
+                <button class="btn btn-outline" style="margin-top: 10px;" onclick="showView('view-login')">Back to Login</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-main" class="view">
+        <nav class="navbar">
+            <div class="logo" onclick="showDashboard()" style="cursor: pointer;">HAVELOC AI</div>
+            <div class="profile-dropdown">
+                <button class="profile-trigger" id="profileBtn" onclick="toggleDropdown(event)">
+                    <span id="nav-user-name">User</span> ▾
+                </button>
+                <div class="dropdown-content" id="userDropdown">
+                    <a href="#" onclick="showProfile()">Profile & Settings</a>
+                    <a href="#" onclick="showDashboard()">Dashboard</a>
+                    <a href="#" onclick="resetDatabase()" style="color: #ea580c;">⚠️ Factory Reset DB</a>
+                    <a href="#" onclick="handleLogout()" style="color: var(--error); border-top: 1px solid var(--border);">Logout</a>
+                </div>
+            </div>
+        </nav>
+
+        <div id="view-dashboard" class="view container">
+            <div id="dashboard-content"></div> 
+        </div>
+
+        <div id="view-profile" class="view container">
+            <div class="card" style="max-width: 800px; margin: 0 auto;">
+                <h2 style="margin-bottom: 1.5rem;">Update Profile & Train AI</h2>
+                <div id="profile-edit-content"></div>
+                <button class="btn btn-ai" onclick="saveProfileChanges()" style="margin-top: 1rem;">Save & Run AI Analysis</button>
+            </div>
+        </div>
+
+        <div id="view-apply" class="view container">
+            <div class="card" style="max-width: 700px; margin: 0 auto;">
+                <h2>Apply for Position</h2>
+                <h4 id="apply-job-title" style="color: var(--primary); margin-bottom: 0.5rem;"></h4>
+                <p id="apply-job-company" style="color: var(--text-muted); margin-bottom: 1.5rem;"></p>
+                
+                <div class="form-grid">
+                    <div>
+                        <label>Contact Number</label>
+                        <input type="tel" id="apply-phone" placeholder="Your mobile number">
+                    </div>
+                    <div>
+                        <label>Current Status</label>
+                        <select id="apply-status" onchange="toggleStatusFields()">
+                            <option value="">Select Option...</option>
+                            <option value="student">Current Student</option>
+                            <option value="employee">Working Professional</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="apply-student-fields" class="dynamic-section">
+                    <h4 style="margin-bottom: 15px; color: var(--primary);">Academic Details</h4>
+                    <div class="form-grid">
+                        <div><label>Degree</label><input type="text" id="apply-degree" placeholder="e.g. B.Tech, BSc"></div>
+                        <div><label>Course / Specialization</label><input type="text" id="apply-course" placeholder="e.g. Computer Science"></div>
+                    </div>
+                    <label>Marks / CGPA</label>
+                    <input type="text" id="apply-marks" placeholder="e.g. 8.5 CGPA or 85%">
+                </div>
+
+                <div id="apply-employee-fields" class="dynamic-section">
+                    <h4 style="margin-bottom: 15px; color: var(--primary);">Professional Experience</h4>
+                    <label>Years of Previous Work Experience</label>
+                    <input type="number" id="apply-experience" placeholder="e.g. 3">
+                </div>
+
+                <label>Why are you a good fit? (Cover Letter)</label>
+                <textarea id="apply-cover-letter" rows="4" placeholder="Highlight specific skills and experience..."></textarea>
+
+                <div id="apply-resume-section" style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);"></div>
+
+                <div style="display: flex; gap: 10px; margin-top: 1.5rem;">
+                    <button class="btn btn-ai" onclick="submitApplicationAndStartInterview()">Submit & Start AI Interview</button>
+                    <button class="btn btn-outline" onclick="showDashboard()">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-interview" class="view container">
+            <div class="card" style="max-width: 900px; margin: 0 auto; position: relative;">
+                
+                <div id="webcam-container">
+                    <video id="webcam-feed" autoplay muted></video>
+                    <div style="position: absolute; bottom: 5px; left: 5px; background: rgba(0,0,0,0.6); color: white; font-size: 0.6rem; padding: 2px 5px; border-radius: 4px;">Live Proctoring Active</div>
+                </div>
+
+                <div id="interview-prep" style="text-align: center; padding: 4rem 0;">
+                    <h2 style="color: var(--primary); margin-bottom: 1rem;">Prepare for AI Interview</h2>
+                    <p style="color: var(--text-muted); margin-bottom: 2rem;">Camera and microphone access required. Do not switch tabs or you will be penalized.</p>
+                    <div id="interview-countdown" style="font-size: 5rem; font-weight: 700; color: var(--ai-glow); animation: pulse 1s infinite;">3</div>
+                </div>
+
+                <div id="interview-active" style="display: none; margin-top: 3rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+                        <span class="status-badge status-ai" id="interview-progress">Question 1 of 6</span>
+                        <div>
+                            <button class="btn" style="width: auto; padding: 5px 10px; font-size: 0.8rem; background: #e2e8f0;" onclick="readQuestionOutLoud()">🔊 Read Question</button>
+                        </div>
+                    </div>
+                    
+                    <h3 id="interview-question-text" style="font-size: 1.3rem; line-height: 1.6; margin-bottom: 1.5rem; color: var(--text-main);"></h3>
+                    
+                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                        <button id="mic-btn" class="btn btn-mic" style="width: auto;" onclick="toggleDictation()">🎤 Click to Speak Answer</button>
+                        <span id="speech-status" style="align-self: center; font-size: 0.85rem; color: var(--text-muted); font-style: italic;"></span>
+                    </div>
+
+                    <textarea id="interview-answer-box" rows="8" placeholder="Type your answer, or use the microphone above to speak..." style="font-size: 1rem; border: 2px solid var(--border);"></textarea>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                        <span id="proctor-warning" style="color: var(--error); font-weight: 600; font-size: 0.9rem;"></span>
+                        <button class="btn btn-primary" style="width: auto; padding: 0.8rem 2.5rem;" onclick="submitInterviewAnswer()">Submit Answer & Next</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "https://mspectra-2026-submissions-1qg4.onrender.com";
+        let currentUser = null;
+        let regActiveRole = 'candidate';
+        let currentCaptcha = "";
+        let currentJobApplying = null;
+        
+        // Advanced Interview & Proctoring state variables
+        let pendingApplicationData = null; 
+        let currentInterviewQuestions = [];
+        let currentQuestionIndex = 0;
+        let interviewScores = [];
+        
+        // Proctoring specific
+        let localStream = null;
+        let cheatWarnings = 0;
+        let isInterviewActive = false;
+
+        // Speech specific
+        let speechRec = null;
+        let isListening = false;
+
+        // --- HIGH-CAPACITY DATABASE MANAGEMENT (INDEXEDDB) ---
+        const DB_NAME = 'HavelocAI_DB';
+        const STORE_NAME = 'app_state';
+
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, 1);
+                request.onerror = event => reject("IndexedDB error: " + event.target.errorCode);
+                request.onupgradeneeded = event => {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+                };
+                request.onsuccess = event => resolve(event.target.result);
+            });
+        }
+
+        async function getDB() {
+            const db = await initDB();
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([STORE_NAME], 'readonly');
+                const store = transaction.objectStore(STORE_NAME);
+                const request = store.get('main_db');
+                
+                request.onsuccess = () => {
+                    if (request.result) resolve(request.result);
+                    else {
+                        // START WITH A COMPLETELY BLANK DATABASE FOR ORGANIC SIGNUPS
+                        const defaultDB = { users: [], applications: [], dynamicJobs: {}, companyJobs: [] };
+                        saveDB(defaultDB).then(() => resolve(defaultDB));
+                    }
+                };
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function saveDB(data) {
+            const db = await initDB();
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([STORE_NAME], 'readwrite');
+                const store = transaction.objectStore(STORE_NAME);
+                const request = store.put(data, 'main_db');
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function resetDatabase() {
+            if(confirm("Factory Reset: Are you sure you want to delete all data?")) {
+                const emptyDB = { users: [], applications: [], dynamicJobs: {}, companyJobs: [] };
+                await saveDB(emptyDB);
+                showToast("Database reset successfully!", "success");
+                setTimeout(() => { location.reload(); }, 1500);
+            }
+        }
+
+        // --- Utilities ---
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<span>${msg}</span><span onclick="this.parentElement.remove()" style="cursor:pointer; margin-left:10px;">×</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { if(toast) toast.remove(); }, 4000);
+        }
+
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            const targetView = document.getElementById(viewId);
+            if (targetView) {
+                targetView.classList.add('active');
+                if (targetView.id !== 'app-main' && targetView.closest('#app-main')) {
+                    document.getElementById('app-main').classList.add('active');
+                }
+            }
+            if(viewId === 'view-signup') generateCaptcha();
+        }
+
+        function toggleDropdown(event) { event.stopPropagation(); document.getElementById('userDropdown').classList.toggle('show'); }
+        window.onclick = function(event) {
+            if (!event.target.closest('#profileBtn')) {
+                const dropdown = document.getElementById('userDropdown');
+                if (dropdown && dropdown.classList.contains('show')) dropdown.classList.remove('show');
+            }
+        }
+        function closeDropdown() {
+            const dropdown = document.getElementById('userDropdown');
+            if (dropdown) dropdown.classList.remove('show');
+        }
+
+        // --- Auth & Signup ---
+        function setRegRole(role) {
+            regActiveRole = role;
+            document.getElementById('tab-reg-candidate').classList.toggle('active', role === 'candidate');
+            document.getElementById('tab-reg-company').classList.toggle('active', role === 'company');
+            document.getElementById('reg-candidate-fields').style.display = role === 'candidate' ? 'block' : 'none';
+            document.getElementById('reg-company-fields').style.display = role === 'company' ? 'block' : 'none';
+        }
+
+        function generateCaptcha() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            currentCaptcha = "";
+            for(let i=0; i<5; i++) currentCaptcha += chars.charAt(Math.floor(Math.random() * chars.length));
+            document.getElementById('captcha-display').innerText = currentCaptcha.split('').join(' ');
+        }
+
+        async function handleSignup() {
+            const pass = document.getElementById('reg-pass').value;
+            const confirm = document.getElementById('reg-pass-confirm').value;
+            const captcha = document.getElementById('reg-captcha').value;
+
+            if(!pass || pass !== confirm) return showToast("Passwords do not match or empty", "error");
+            if(captcha.toUpperCase() !== currentCaptcha) return showToast("Invalid Captcha", "error");
+
+            let db = await getDB();
+            let newUser = { role: regActiveRole, pass: pass, bio: '', skills: '', profilePic: null };
+
+            if (regActiveRole === 'candidate') {
+                newUser.firstName = document.getElementById('reg-fname').value;
+                newUser.lastName = document.getElementById('reg-lname').value;
+                newUser.email = document.getElementById('reg-email').value;
+                newUser.phone = document.getElementById('reg-phone').value;
+                newUser.dob = document.getElementById('reg-dob').value;
+                newUser.resumeData = null;
+                if(!newUser.firstName || !newUser.email) return showToast("Required fields missing", "error");
+            } else {
+                newUser.companyName = document.getElementById('reg-company-name').value;
+                newUser.email = document.getElementById('reg-company-email').value;
+                newUser.empId = document.getElementById('reg-emp-id').value;
+                if(!newUser.companyName || !newUser.email) return showToast("Required fields missing", "error");
+            }
+
+            if(db.users.find(u => u.email === newUser.email)) return showToast("Email already exists", "error");
+
+            db.users.push(newUser);
+            await saveDB(db);
+            showToast("Account Created successfully!");
+            showView('view-login');
+        }
+
+        async function handleLogin() {
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-pass').value;
+            
+            let db = await getDB();
+            let user = db.users.find(u => u.email === email && u.pass === pass);
+
+            if(!user) return showToast("Invalid Credentials", "error");
+            currentUser = user;
+            
+            document.getElementById('nav-user-name').innerText = currentUser.role === 'candidate' ? currentUser.firstName : currentUser.companyName;
+            
+            if(currentUser.role === 'candidate' && !currentUser.skills) {
+                showToast("Please complete your profile and add skills to enable AI matching.", "info");
+                showProfile();
+            } else {
+                showDashboard();
+            }
+        }
+
+        function showDashboard() {
+            closeDropdown();
+            showView('view-dashboard');
+            if (currentUser.role === 'candidate') renderCandidateDashboard();
+            else renderCompanyDashboard();
+        }
+
+        // --- Candidate Dashboard & AI Matching ---
+        async function renderCandidateDashboard() {
+            const db = await getDB();
+            const dashContent = document.getElementById('dashboard-content');
+            
+            const badgeClass = currentUser.resumeData ? "status-badge status-success" : "status-badge status-pending";
+            const badgeText = currentUser.resumeData ? "Resume Active ✅" : "Resume Missing";
+            const avatarStyle = currentUser.profilePic ? `background-image: url('${currentUser.profilePic}'); color: transparent;` : '';
+            const initial = currentUser.firstName ? currentUser.firstName[0] : '?';
+
+            let html = `
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div class="profile-header">
+                        <div class="avatar-large" style="${avatarStyle}">${initial}</div>
+                        <div>
+                            <h2>Hello, ${currentUser.firstName} ${currentUser.lastName}</h2>
+                            <div class="${badgeClass}">${badgeText}</div>
+                            <div class="status-badge status-ai">AI Analysis Active ✨</div>
+                        </div>
+                    </div>
+                    <div class="dash-details-grid">
+                        <div class="dash-detail-item"><strong>Email Address</strong><p>${currentUser.email}</p></div>
+                        <div class="dash-detail-item"><strong>Phone Number</strong><p>${currentUser.phone || 'Not set'}</p></div>
+                        <div class="dash-detail-item"><strong>Date of Birth</strong><p>${currentUser.dob || 'Not set'}</p></div>
+                        <div class="dash-detail-item"><strong>Detected Core Skills</strong><p>${currentUser.skills || 'None detected yet. Update profile.'}</p></div>
+                    </div>
+                    ${currentUser.resumeData ? `<button class="btn btn-outline" style="width: auto; margin-top:1.5rem;" onclick="viewResume('${currentUser.email}')">📄 View Uploaded Resume</button>` : ''}
+                </div>
+            `;
+
+            if (currentUser.skills) {
+                html += `
+                    <h3 style="display:flex; align-items:center; gap:10px; margin-top: 2rem;">
+                        <span style="color:var(--ai-glow);">✨</span> Live Company Matches
+                    </h3>
+                    <div class="job-grid">
+                `;
+
+                let cSkills = currentUser.skills.toLowerCase().split(',').map(s=>s.trim()).filter(s=>s);
+                
+                // Fetch strictly REAL jobs posted by companies matching the user's skills
+                let matchedCompanyJobs = (db.companyJobs || []).filter(job => {
+                    let jReqs = job.reqs.toLowerCase();
+                    return cSkills.some(skill => jReqs.includes(skill));
+                });
+
+                if(matchedCompanyJobs.length === 0) {
+                    html += `<p style="grid-column: 1/-1; color: var(--text-muted);">No companies have posted jobs matching your skills yet. Check back later!</p>`;
+                } else {
+                    matchedCompanyJobs.forEach(job => {
+                        const hasApplied = db.applications.some(app => app.jobId === job.id && app.candidateEmail === currentUser.email);
+                        
+                        html += `
+                            <div class="job-card ai-matched" style="border: 1px solid var(--primary);">
+                                <span class="status-badge status-ai">Real Company Hiring</span>
+                                <h4 style="margin:10px 0 5px;">${job.title}</h4>
+                                <p style="color:var(--text-muted); font-size: 0.9rem; font-weight:600;">${job.company}</p>
+                                <p style="font-size: 0.85rem; margin: 10px 0;"><strong>Required Skills:</strong> ${job.reqs}</p>
+                                ${hasApplied ? 
+                                    `<button class="btn btn-outline" style="margin-top:15px; opacity:0.6;" disabled>Application Sent ✓</button>` : 
+                                    `<button class="btn btn-primary" style="margin-top:15px;" onclick='openApplyForm(${JSON.stringify(job)})'>Apply & Interview</button>`
+                                }
+                            </div>
+                        `;
+                    });
+                }
+                html += `</div>`;
+            }
+            dashContent.innerHTML = html;
+        }
+
+        // --- ENHANCED Company Dashboard & Job Sorting ---
+        async function renderCompanyDashboard() {
+            const dashContent = document.getElementById('dashboard-content');
+            let db = await getDB();
+            
+            // Get all applications to THIS company
+            let companyApps = db.applications.filter(app => app.company === currentUser.companyName);
+            // Get all jobs THIS company has posted
+            let myJobs = (db.companyJobs || []).filter(job => job.company === currentUser.companyName);
+
+            const totalApps = companyApps.length;
+            const passedApps = companyApps.filter(app => app.aiStatus === 'Passed').length;
+            const rejectedApps = companyApps.filter(app => app.aiStatus === 'Rejected').length;
+
+            let html = `
+                <div class="profile-header" style="margin-bottom: 1rem;">
+                    <div>
+                        <h2>${currentUser.companyName} Recruitment Portal</h2>
+                        <div class="status-badge status-ai">AI Insights Active</div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom: 2rem; background: #f8fafc;">
+                    <h3 style="margin-bottom: 15px;">Post a New Job Requirement</h3>
+                    <div class="form-grid" style="align-items: end;">
+                        <div>
+                            <label>Job Title</label>
+                            <input type="text" id="new-job-title" placeholder="e.g. Backend Developer" style="margin-bottom:0;">
+                        </div>
+                        <div>
+                            <label>Required Skills (Comma separated)</label>
+                            <input type="text" id="new-job-reqs" placeholder="e.g. Python, Django, SQL" style="margin-bottom:0;">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" style="width: auto; margin-top: 15px;" onclick="postCompanyJob()">Post Job to Network</button>
+                </div>
+
+                <div class="analytics-grid">
+                    <div class="metric-card">
+                        <div class="metric-value">${totalApps}</div>
+                        <div class="metric-title">Total Candidates</div>
+                    </div>
+                    <div class="metric-card" style="border-bottom: 4px solid var(--success);">
+                        <div class="metric-value" style="color: var(--success);">${passedApps}</div>
+                        <div class="metric-title">AI Screen Passed</div>
+                    </div>
+                    <div class="metric-card" style="border-bottom: 4px solid var(--error);">
+                        <div class="metric-value" style="color: var(--error);">${rejectedApps}</div>
+                        <div class="metric-title">AI Screen Rejected</div>
+                    </div>
+                </div>
+            `;
+
+            // Display Applicants Categorized by the Specific Job Posted
+            if (myJobs.length === 0) {
+                html += `<h3 style="margin-top: 2rem;">Your Active Listings</h3><p style="color:var(--text-muted);">You haven't posted any jobs yet. Post one above to start gathering applicants.</p>`;
+            } else {
+                myJobs.forEach(job => {
+                    html += `
+                        <div class="company-job-section">
+                            <div class="company-job-header">
+                                <div>
+                                    <h3 style="margin:0; color: var(--primary);">${job.title}</h3>
+                                    <span style="font-size: 0.85rem; color: var(--text-muted);">Required: ${job.reqs}</span>
+                                </div>
+                                <button class="btn btn-outline" style="width: auto; padding: 5px 15px; border-color: var(--error); color: var(--error);" onclick="deleteJob('${job.id}')">Close Job</button>
+                            </div>
+                            <div class="job-grid">
+                    `;
+
+                    // Find applicants specifically for THIS job
+                    let appsForThisJob = companyApps.filter(app => app.jobId === job.id);
+                    appsForThisJob.sort((a, b) => b.aiScore - a.aiScore); // Sort highest score first
+
+                    if(appsForThisJob.length === 0) {
+                        html += `<p style="color:var(--text-muted); grid-column: 1/-1;">No candidates have applied to this specific role yet.</p>`;
+                    } else {
+                        appsForThisJob.forEach(app => {
+                            const candidateInfo = db.users.find(u => u.email === app.candidateEmail);
+                            const pic = candidateInfo && candidateInfo.profilePic ? `<img src="${candidateInfo.profilePic}" style="width:45px; height:45px; border-radius:50%; object-fit:cover; border: 2px solid var(--border);">` : `<div style="width:45px;height:45px;background:var(--primary);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;">${app.candidateName[0]}</div>`;
+                            
+                            let extraData = app.status === 'student' ? `<strong>Student:</strong> ${app.degree} in ${app.course}` : `<strong>Pro:</strong> ${app.experience} years exp`;
+
+                            let gradeClass = 'grade-average';
+                            if(app.interviewGrade === 'Very Good') gradeClass = 'grade-very-good';
+                            if(app.interviewGrade === 'Good') gradeClass = 'grade-good';
+                            if(app.interviewGrade === 'Poor') gradeClass = 'grade-poor';
+
+                            let passBadge = app.aiStatus === 'Passed' ? `<span class="status-badge status-success">Interview Passed</span>` : `<span class="status-badge status-error">Interview Rejected</span>`;
+                            let cheatFlag = app.cheated ? `<div style="color:white; background:var(--error); padding:2px 5px; font-size:0.7rem; font-weight:bold; border-radius:4px; margin-top:5px; display:inline-block;">⚠️ PROCTOR WARNING</div>` : '';
+
+                            html += `
+                                <div class="job-card" style="display:flex; flex-direction:column; ${app.cheated ? 'border: 2px solid var(--error);' : ''}">
+                                    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px;">
+                                        ${pic}
+                                        <div style="text-align:right;">
+                                            <div style="font-size: 1.8rem; font-weight: 800; color: var(--ai-glow); line-height: 1;">${app.aiScore}<span style="font-size:1rem; color:var(--text-muted)">/100</span></div>
+                                            <div class="${gradeClass}" style="font-size: 0.8rem; text-transform: uppercase;">${app.interviewGrade}</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <h4 style="margin:5px 0 2px;">${app.candidateName}</h4>
+                                    ${cheatFlag}
+                                    <div style="margin: 10px 0;">${passBadge}</div>
+
+                                    <p style="color:var(--text-main); font-size:0.85rem; margin: 10px 0; background:#f1f5f9; padding:8px; border-radius:6px; border-left: 3px solid var(--primary);">${extraData}</p>
+                                    
+                                    <div style="display:flex; gap:10px; margin-top:15px; padding-top: 15px; border-top: 1px solid var(--border);">
+                                        ${app.hasResume ? `<button class="btn btn-primary" style="padding:0.5rem; font-size:0.8rem; flex:1;" onclick="viewResume('${app.candidateEmail}')">Resume</button>` : `<button class="btn btn-outline" style="padding:0.5rem; font-size:0.8rem; flex:1;" disabled>No Resume</button>`}
+                                        <button class="btn btn-outline" style="padding:0.5rem; font-size:0.8rem; flex:1;" onclick="sendEmail('${app.candidateEmail}')">Contact</button>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+                    html += `</div></div>`;
+                });
+            }
+
+            dashContent.innerHTML = html;
+        }
+
+        async function postCompanyJob() {
+            const title = document.getElementById('new-job-title').value;
+            const reqs = document.getElementById('new-job-reqs').value;
+            if(!title || !reqs) return showToast("Please fill both title and requirements", "error");
+
+            let db = await getDB();
+            if(!db.companyJobs) db.companyJobs = [];
+            
+            db.companyJobs.push({
+                id: `cjob_${Date.now()}`,
+                company: currentUser.companyName,
+                title: title,
+                reqs: reqs
+            });
+
+            await saveDB(db);
+            showToast("Job posted successfully! Candidates will now see it.");
+            renderCompanyDashboard();
+        }
+
+        async function deleteJob(jobId) {
+            if(confirm("Are you sure you want to close this job listing?")) {
+                let db = await getDB();
+                db.companyJobs = db.companyJobs.filter(j => j.id !== jobId);
+                await saveDB(db);
+                renderCompanyDashboard();
+            }
+        }
+
+        // --- Application Flow ---
+        function toggleStatusFields() {
+            const status = document.getElementById('apply-status').value;
+            document.getElementById('apply-student-fields').classList.toggle('show', status === 'student');
+            document.getElementById('apply-employee-fields').classList.toggle('show', status === 'employee');
+        }
+
+        function openApplyForm(jobData) {
+            currentJobApplying = jobData;
+            showView('view-apply');
+            
+            document.getElementById('apply-job-title').innerText = jobData.title;
+            document.getElementById('apply-job-company').innerText = `Hiring Company: ${jobData.company}`;
+            
+            document.getElementById('apply-cover-letter').value = "";
+            document.getElementById('apply-phone').value = currentUser.phone || '';
+            document.getElementById('apply-status').value = '';
+            document.getElementById('apply-degree').value = '';
+            document.getElementById('apply-course').value = '';
+            document.getElementById('apply-marks').value = '';
+            document.getElementById('apply-experience').value = '';
+            toggleStatusFields();
+
+            const resumeSection = document.getElementById('apply-resume-section');
+            if (currentUser.resumeData) {
+                resumeSection.innerHTML = `<div style="padding: 12px; background: #dcfce7; color: #166534; border-radius: 8px; font-weight: 600;">✅ Resume attached from profile.</div>`;
+            } else {
+                resumeSection.innerHTML = `<label style="color: var(--error);">No resume found. Upload one to proceed:</label><input type="file" id="apply-resume-upload" accept=".pdf">`;
+            }
+        }
+
+        // --- ADVANCED AI INTERVIEW WITH PROCTORING & VOICE ---
+        
+        async function submitApplicationAndStartInterview() {
+            const letter = document.getElementById('apply-cover-letter').value;
+            const phone = document.getElementById('apply-phone').value;
+            const status = document.getElementById('apply-status').value;
+            
+            if(!status || !phone) return showToast("Please fill your status and contact number", "error");
+
+            pendingApplicationData = {
+                jobId: currentJobApplying.id,
+                jobTitle: currentJobApplying.title,
+                company: currentJobApplying.company,
+                candidateEmail: currentUser.email,
+                candidateName: `${currentUser.firstName} ${currentUser.lastName}`,
+                phone: phone,
+                status: status,
+                coverLetter: letter,
+                dateApplied: new Date().toISOString(),
+                cheated: false // Default proctor state
+            };
+
+            if (status === 'student') {
+                pendingApplicationData.degree = document.getElementById('apply-degree').value;
+                pendingApplicationData.course = document.getElementById('apply-course').value;
+                pendingApplicationData.marks = document.getElementById('apply-marks').value;
+                if(!pendingApplicationData.degree || !pendingApplicationData.course) return showToast("Please fill academic details", "error");
+            } else {
+                pendingApplicationData.experience = document.getElementById('apply-experience').value;
+                if(!pendingApplicationData.experience) return showToast("Please enter years of experience", "error");
+            }
+
+            let resumeString = currentUser.resumeData;
+            if (!resumeString) {
+                const uploadEl = document.getElementById('apply-resume-upload');
+                if(!uploadEl || !uploadEl.files.length) return showToast("Please upload a resume", "error");
+                resumeString = await toBase64(uploadEl.files[0]);
+                currentUser.resumeData = resumeString; 
+            }
+            pendingApplicationData.hasResume = !!resumeString;
+
+            // Generate App-Level Architecture Questions based on skills requested by company
+            await fetchQuestionsFromBackend(currentJobApplying.reqs);
+            startInterviewCountdown();
+        }
+async function fetchQuestionsFromBackend(reqs) {
+    showToast("Generating AI questions...", "info");
+
+    const res = await fetch(`${API_BASE}/api/start`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ jd: reqs })
+    });
+
+    if (!res.ok) {
+        showToast("Failed to generate questions", "error");
+        return;
+    }
+
+    const data = await res.json();
+    const firstQuestion = data.questions?.[0]?.question;
+
+    if (!firstQuestion) {
+        showToast("AI returned invalid question", "error");
+        return;
+    }
+
+    const introQuestions = [
+        "Hi 👋, how are you feeling today?",
+        "Before we begin, can you briefly introduce yourself?"
+    ];
+
+    currentInterviewQuestions = [...introQuestions, firstQuestion];
+    currentQuestionIndex = 0;
+}
+                   // --- Proctoring & Media Engine ---
+        async function startWebcam() {
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                document.getElementById('webcam-feed').srcObject = localStream;
+            } catch (err) {
+                showToast("Camera/Mic access denied! Proctoring requires media access.", "error");
+            }
+        }
+
+        function stopWebcam() {
+            if(localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+                document.getElementById('webcam-feed').srcObject = null;
+            }
+        }
+
+        // Anti-Cheat Tab Switching Monitor
+        document.addEventListener("visibilitychange", () => {
+            if (isInterviewActive && document.hidden) {
+                cheatWarnings++;
+                document.getElementById('proctor-warning').innerText = `⚠️ PROCTOR WARNING: Tab switching detected! (${cheatWarnings}/3)`;
+                showToast(`WARNING: Do not leave the interview tab! (${cheatWarnings}/3)`, "warning");
+                
+                if(cheatWarnings >= 3) {
+                    showToast("INTERVIEW TERMINATED DUE TO RULES VIOLATION.", "error");
+                    pendingApplicationData.cheated = true; // Mark as cheated for employer to see
+                    finishInterview(true); // Force finish with failure
+                }
+            }
+        });
+
+        // Voice TTS / STT
+        function readQuestionOutLoud() {
+            window.speechSynthesis.cancel(); // Stop current speaking
+            const text = document.getElementById('interview-question-text').innerText;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 0.95; // Slightly slower for clarity
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function toggleDictation() {
+            const btn = document.getElementById('mic-btn');
+            const statusText = document.getElementById('speech-status');
+            
+            if (isListening) {
+                if(speechRec) speechRec.stop();
+                btn.innerHTML = "🎤 Click to Speak Answer";
+                btn.style.background = "#ef4444";
+                statusText.innerText = "";
+                isListening = false;
+            } else {
+                if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                    showToast("Speech recognition not supported in this browser.", "error");
+                    return;
+                }
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                speechRec = new SpeechRecognition();
+                speechRec.continuous = true;
+                speechRec.interimResults = true;
+                
+                speechRec.onstart = function() {
+                    isListening = true;
+                    btn.innerHTML = "🛑 Stop Listening";
+                    btn.style.background = "#3b82f6";
+                    statusText.innerText = "Transcribing...";
+                };
+
+                speechRec.onresult = function(event) {
+                    let finalTranscript = '';
+                    for (let i = event.resultIndex; i < event.results.length; ++i) {
+                        if (event.results[i].isFinal) {
+                            finalTranscript += event.results[i][0].transcript + ' ';
+                        }
+                    }
+                    if(finalTranscript) {
+                        const box = document.getElementById('interview-answer-box');
+                        box.value = box.value + " " + finalTranscript;
+                    }
+                };
+
+                speechRec.onerror = function(event) {
+                    showToast("Microphone error. Please type your answer.", "warning");
+                    toggleDictation(); // turn it off
+                };
+
+                speechRec.start();
+            }
+        }
+
+        function startInterviewCountdown() {
+            showView('view-interview');
+            document.getElementById('interview-prep').style.display = 'block';
+            document.getElementById('interview-active').style.display = 'none';
+            document.getElementById('proctor-warning').innerText = "";
+            cheatWarnings = 0;
+
+            startWebcam(); // Request permissions immediately
+
+            let count = 3;
+            const counterEl = document.getElementById('interview-countdown');
+            counterEl.innerText = count;
+
+            const interval = setInterval(() => {
+                count--;
+                if(count > 0) {
+                    counterEl.innerText = count;
+                } else {
+                    clearInterval(interval);
+                    document.getElementById('interview-prep').style.display = 'none';
+                    document.getElementById('interview-active').style.display = 'block';
+                    isInterviewActive = true;
+                    loadNextQuestion();
+                }
+            }, 1000);
+        }
+
+        function loadNextQuestion() {
+            if(interviewScores.length >= 5) {
+                finishInterview();
+                return;
+            }
+            window.speechSynthesis.cancel(); // Stop talking if moving to next question
+            if(isListening) toggleDictation(); // Turn off mic if they left it on
+
+            document.getElementById('interview-progress').innerText = `Question ${currentQuestionIndex + 1}`;
+            document.getElementById('interview-question-text').innerText = currentInterviewQuestions[currentQuestionIndex];
+            document.getElementById('interview-answer-box').value = '';
+            
+            // Auto read question
+            setTimeout(() => { readQuestionOutLoud(); }, 500);
+        }
+
+async function submitInterviewAnswer() {
+    const answerText = document.getElementById('interview-answer-box').value;
+
+    // 1. Basic validation
+    if(answerText.trim().length < 5) 
+        return showToast("Please provide a more detailed answer.", "warning");
+
+    // 2. Panic detection (always runs)
+    const isPanicking = detectPanic(answerText);
+    if (isPanicking) {
+        showToast("Take your time 😊 You can think and answer.", "info");
+        speak("No worries, take your time. I'm here.");
+    }
+
+    // 🔥 3. SKIP SCORING FOR INTRO QUESTIONS (PLACE IT HERE)
+    if (currentQuestionIndex < 2) {
+        currentQuestionIndex++;
+        loadNextQuestion();
+        return;
+    }
+
+    // 4. Evaluate answer
+const result = await evaluateWithBackend(
+    currentInterviewQuestions[currentQuestionIndex],
+    answerText
+);
+
+interviewScores.push(result.score);
+
+// 🔥 Decide next question dynamically
+let nextQuestion = null;
+
+// Weak answer → follow-up
+if (result.score < 6) {
+    const followRes = await fetch(`${API_BASE}/api/followup`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            question: currentInterviewQuestions[currentQuestionIndex],
+            answer: answerText,
+            weaknesses: result.weaknesses
+        })
+    });
+
+    if (!followRes.ok) {
+    showToast("Server error", "error");
+    return;
+}
+    const data = await followRes.json();
+    nextQuestion = data.followup;
+} 
+// Good answer → next fresh question
+else {
+    const nextRes = await fetch(`${API_BASE}/api/start`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            jd: currentJobApplying.reqs,
+            count: 1
+        })
+    });
+
+    const data = await nextRes.json();
+    nextQuestion = data.questions?.[0]?.question;
+}
+
+// Add new question dynamically
+if (nextQuestion) {
+    currentInterviewQuestions.push(nextQuestion);
+}
+
+// 🔥 Stop condition (IMPORTANT)
+if (interviewScores.length >= 5) {
+    finishInterview();
+    return;
+}
+
+// Move forward
+currentQuestionIndex++;
+loadNextQuestion();
+}
+
+       async function evaluateWithBackend(question, answer) {
+    const res = await fetch(`${API_BASE}/api/evaluate`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            question: question,
+            answer: answer
+        })
+    });
+
+    return await res.json();
+}
+function speak(text) {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate = 0.9;
+    utter.pitch = 1;
+    utter.volume = 1;
+    window.speechSynthesis.speak(utter);
+}
+
+       async function finishInterview(forcedFail = false) {
+            isInterviewActive = false;
+            stopWebcam();
+            window.speechSynthesis.cancel();
+            if(isListening) toggleDictation();
+
+            showToast("AI Analysis Complete. Submitting data to employer...", "info");
+            
+            let finalScore = 0;
+            let grade = "Poor";
+            let aiStatus = "Rejected";
+
+            if(forcedFail) {
+                finalScore = 0;
+                grade = "Disqualified";
+                aiStatus = "Rejected";
+            } else {
+                let total = 0;
+                for(let i=0; i<interviewScores.length; i++) total += interviewScores[i];
+                finalScore = Math.floor(total / interviewScores.length);
+
+                if (finalScore >= 85) { grade = "Very Good"; aiStatus = "Passed"; }
+                else if (finalScore >= 70) { grade = "Good"; aiStatus = "Passed"; }
+                else if (finalScore >= 55) { grade = "Average"; aiStatus = "Rejected"; }
+            }
+
+            pendingApplicationData.aiScore = finalScore;
+            pendingApplicationData.interviewGrade = grade;
+            pendingApplicationData.aiStatus = aiStatus;
+
+            let db = await getDB();
+            db.applications.push(pendingApplicationData);
+            let idx = db.users.findIndex(u => u.email === currentUser.email);
+            db.users[idx] = currentUser;
+            await saveDB(db);
+
+            setTimeout(() => {
+                if(forcedFail) showToast(`Application Rejected due to rule violations.`, 'error');
+                else showToast(`Interview Submitted successfully!`, 'success');
+                showDashboard();
+            }, 1500);
+        }
+
+        // --- Profile Settings ---
+        function showProfile() {
+            closeDropdown();
+            showView('view-profile');
+            
+            const pContent = document.getElementById('profile-edit-content');
+            let commonHTML = `<label>Profile Picture</label><input type="file" id="prof-pic-file" accept="image/*"><label>Bio / Summary</label><textarea id="prof-bio" rows="4">${currentUser.bio || ''}</textarea>`;
+
+            if (currentUser.role === 'candidate') {
+                pContent.innerHTML = `
+                    <div class="form-grid">
+                        <div><label>First Name</label><input type="text" id="prof-fname" value="${currentUser.firstName}"></div>
+                        <div><label>Last Name</label><input type="text" id="prof-lname" value="${currentUser.lastName}"></div>
+                    </div>
+                    <div class="form-grid">
+                        <div><label>Phone Number</label><input type="tel" id="prof-phone" value="${currentUser.phone || ''}"></div>
+                        <div><label>Date of Birth</label><input type="date" id="prof-dob" value="${currentUser.dob || ''}"></div>
+                    </div>
+                    ${commonHTML}
+                    <div style="background: #f8fafc; padding: 1rem; border-radius: 8px; border: 1px dashed var(--ai-glow); margin: 1.5rem 0;">
+                        <label style="color: var(--ai-glow);">Technical Skills for AI Matching</label>
+                        <input type="text" id="prof-skills" value="${currentUser.skills || ''}" placeholder="e.g. Java, Python, HTML, CSS">
+                    </div>
+                    <label>Upload/Update Resume (PDF)</label><input type="file" id="prof-resume-file" accept=".pdf">
+                `;
+            } else {
+                pContent.innerHTML = `<div class="form-grid"><div><label>Company Name</label><input type="text" id="prof-cname" value="${currentUser.companyName}"></div><div><label>Employee ID</label><input type="text" id="prof-empid" value="${currentUser.empId}"></div></div>${commonHTML}`;
+            }
+        }
+
+        async function saveProfileChanges() {
+            try {
+                let db = await getDB();
+                let idx = db.users.findIndex(u => u.email === currentUser.email);
+                
+                const picInput = document.getElementById('prof-pic-file');
+                if(picInput && picInput.files.length > 0) currentUser.profilePic = await toBase64(picInput.files[0]);
+
+                currentUser.bio = document.getElementById('prof-bio').value;
+
+                if (currentUser.role === 'candidate') {
+                    currentUser.firstName = document.getElementById('prof-fname').value;
+                    currentUser.lastName = document.getElementById('prof-lname').value;
+                    currentUser.phone = document.getElementById('prof-phone').value;
+                    currentUser.dob = document.getElementById('prof-dob').value;
+                    currentUser.skills = document.getElementById('prof-skills').value;
+                    
+                    const resumeInput = document.getElementById('prof-resume-file');
+                    if(resumeInput && resumeInput.files.length > 0) currentUser.resumeData = await toBase64(resumeInput.files[0]);
+
+                    db.users[idx] = currentUser;
+                    await saveDB(db);
+
+                    showToast("Profile Updated. System is matching jobs...", "info");
+                    showDashboard();
+                } else {
+                    currentUser.companyName = document.getElementById('prof-cname').value;
+                    currentUser.empId = document.getElementById('prof-empid').value;
+                    db.users[idx] = currentUser;
+                    await saveDB(db);
+                    showToast("Company Profile Updated");
+                    showDashboard();
+                }
+
+                document.getElementById('nav-user-name').innerText = currentUser.role === 'candidate' ? currentUser.firstName : currentUser.companyName;
+            } catch (error) { showToast("Failed to save profile changes.", "error"); }
+        }
+
+        const toBase64 = file => new Promise((res, rej) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => res(reader.result);
+            reader.onerror = e => rej(e);
+        });
+function detectPanic(answer) {
+    const words = answer.trim().split(" ").length;
+
+    const panicWords = ["uh", "umm", "idk", "don't know", "sorry", "not sure"];
+
+    const hasPanicWords = panicWords.some(w => answer.toLowerCase().includes(w));
+
+    if (words < 5) return true;
+    if (hasPanicWords) return true;
+
+    return false;
+}
+async function sendEmail(email) {
+    const res = await fetch(`${API_BASE}/api/send-email`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            to: email,
+            subject: "Interview Update",
+            message: "You have been shortlisted. We will contact you soon."
+        })
+    });
+
+    const data = await res.json();
+    showToast(data.message || "Email sent!");
+}
+
+        async function viewResume(email) {
+            let db = await getDB();
+            let user = db.users.find(u => u.email === email);
+            if(!user || !user.resumeData) return showToast("No resume found", "error");
+            const newTab = window.open();
+            newTab.document.write(`<iframe src="${user.resumeData}" frameborder="0" style="width:100%; height:100vh;" allowfullscreen></iframe>`);
+        }
+
+        function handleLogout() { location.reload(); }
+    </script>
+</body>
+</html>
